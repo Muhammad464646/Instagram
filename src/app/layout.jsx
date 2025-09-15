@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
     if (windowWidth <= 767) return "bottom";
     if (
       windowWidth <= 1279 ||
-      pathname === "/search" ||
+      pathname === "/search" ||           
       pathname.includes("chat")
     )
       return "minibar";
