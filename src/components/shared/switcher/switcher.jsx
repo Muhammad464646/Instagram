@@ -1,3 +1,4 @@
+"use client"
 import useDarkSide from '@/hook/useDarkSide'
 import { useState } from 'react'
 import { DarkModeSwitch } from 'react-toggle-dark-mode'
