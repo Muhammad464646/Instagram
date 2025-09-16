@@ -73,27 +73,68 @@ export default function SideBar({ children }) {
 
   const isActive = (path) => pathname === path ? 'font-bold' : 'font-normal'
 
-  return (
-    <div>
-      <FormDialog open={dialogOpen} handleClose={handleDialogClose} />
-      <section className="w-[320px] h-[100%] fixed  border-r-2 border-gray-300">
-        <div className="sideBar h-full pb-[100px]">
-          <div className="m-auto pt-[20px] ml-[20px] flex pb-[10px] mt-[20px]">
-            {homeIcon}
-          </div>
-          <div className="flex flex-col justify-between h-full">
-            <div className="flex flex-col gap-2 mt-4">
-              <NavLink href="/" icon={homeIcon} activeIcon={homeIconActive} label={t('layout.home')} isActive={isActive} />
-              <NavLink href="/search" icon={searchIcon} activeIcon={searchIconActive} label={t('layout.search')} isActive={isActive} />
-              <NavLink href="/explore" icon={compas} activeIcon={compasActive} label={t('layout.explore')} isActive={isActive} />
-              <NavLink href="/reels" icon={video} activeIcon={videoActive} label={t('layout.reels')} isActive={isActive} />
-              <NavLink href="/chats" icon={message} activeIcon={messageActive} label={t('layout.message')} isActive={isActive} />
-              <NavLink href="/notification" icon={like} activeIcon={likeActive} label={t('layout.notification')} isActive={isActive} />
+	return (
+		<div>
+			<CreatePostDialog open={dialogOpen} handleClose={handleDialogClose} />
 
-              <button className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer" onClick={handleDialogOpen}>
-                {action}
-                <p className="text-lg">{t('layout.create')}</p>
-              </button>
+			<section className='w-[320px] h-[100%] fixed border-r-2 border-gray-300'>
+				<div className='sideBar h-full pb-[100px]'>
+					<div className='m-auto pt-[20px] ml-[20px] flex pb-[10px] mt-[20px]'>
+						{homeIcon}
+					</div>
+
+					<div className='flex flex-col justify-between h-full'>
+						<div className='flex flex-col gap-2 mt-4'>
+							<NavLink
+								href='/'
+								icon={homeIcon}
+								activeIcon={homeIconActive}
+								label={t('layout.home')}
+								isActive={isActive}
+							/>
+							<NavLink
+								href='/search'
+								icon={searchIcon}
+								activeIcon={searchIconActive}
+								label={t('layout.search')}
+								isActive={isActive}
+							/>
+							<NavLink
+								href='/explore'
+								icon={compas}
+								activeIcon={compasActive}
+								label={t('layout.explore')}
+								isActive={isActive}
+							/>
+							<NavLink
+								href='/reels'
+								icon={video}
+								activeIcon={videoActive}
+								label={t('layout.reels')}
+								isActive={isActive}
+							/>
+							<NavLink
+								href='/chats'
+								icon={message}
+								activeIcon={messageActive}
+								label={t('layout.message')}
+								isActive={isActive}
+							/>
+							<NavLink
+								href='/notification'
+								icon={like}
+								activeIcon={likeActive}
+								label={t('layout.notification')}
+								isActive={isActive}
+							/>
+
+							<button
+								className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer'
+								onClick={handleDialogOpen}
+							>
+								{action}
+								<p className='text-lg'>{t('layout.create')}</p>
+							</button>
 
               {localStorage.getItem("access_token") ?
                 <NavLink href="/profile" icon={<Image className={`${pathname === '/profile' ? 'border-2 border-black rounded-full' : ''} h-10 w-10`} src={data?.image ? "http://37.27.29.18:8003/images/" + data?.image : Profile} alt="Profile" />} label={t('layout.profile')} isActive={isActive} /> :
