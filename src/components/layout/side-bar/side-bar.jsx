@@ -75,6 +75,7 @@ export default function SideBar({ children }) {
 
   return (
     <div>
+      <FormDialog open={dialogOpen} handleClose={handleDialogClose} />
       <section className="w-[320px] h-[100%] fixed  border-r-2 border-gray-300">
         <div className="sideBar h-full pb-[100px]">
           <div className="m-auto pt-[20px] ml-[20px] flex pb-[10px] mt-[20px]">
@@ -89,10 +90,10 @@ export default function SideBar({ children }) {
               <NavLink href="/chats" icon={message} activeIcon={messageActive} label={t('layout.message')} isActive={isActive} />
               <NavLink href="/notification" icon={like} activeIcon={likeActive} label={t('layout.notification')} isActive={isActive} />
 
-              <div className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer">
+              <button className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer" onClick={handleDialogOpen}>
                 {action}
                 <p className="text-lg">{t('layout.create')}</p>
-              </div>
+              </button>
 
               {localStorage.getItem("access_token") ?
                 <NavLink href="/profile" icon={<Image className={`${pathname === '/profile' ? 'border-2 border-black rounded-full' : ''} h-10 w-10`} src={data?.image ? "http://37.27.29.18:8003/images/" + data?.image : Profile} alt="Profile" />} label={t('layout.profile')} isActive={isActive} /> :
