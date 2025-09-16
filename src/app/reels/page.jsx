@@ -3,12 +3,14 @@
 import React, { useEffect } from 'react'
 import { API } from '@/lib/api'
 import { useReelsPage } from '@/store/pages/reels/reels'
+
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline'
 import { Avatar, Box, Card, CardContent, CardHeader, Typography } from '@mui/material'
 
 export default function Reals() {
+
   useEffect(() => {
     getReels()
   }, [])
