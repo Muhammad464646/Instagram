@@ -65,7 +65,6 @@ const MiniSideBar = ({ children }) => {
 					</div>
 					<div className='flex flex-col justify-between h-full'>
 						<div className='flex flex-col gap-[0.5rem] mt-4'>
-							{/* Home Icon */}
 							<LightTooltip title={t('layout.home')} placement='right' arrow>
 								<Link href='/' passHref>
 									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
@@ -73,8 +72,6 @@ const MiniSideBar = ({ children }) => {
 									</div>
 								</Link>
 							</LightTooltip>
-
-							{/* Search Icon */}
 							<LightTooltip title={t('layout.search')} placement='right' arrow>
 								<Link href='/search' passHref>
 									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
@@ -82,8 +79,6 @@ const MiniSideBar = ({ children }) => {
 									</div>
 								</Link>
 							</LightTooltip>
-
-							{/* Explore Icon */}
 							<LightTooltip title={t('layout.explore')} placement='right' arrow>
 								<Link href='/explore' passHref>
 									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
@@ -91,8 +86,6 @@ const MiniSideBar = ({ children }) => {
 									</div>
 								</Link>
 							</LightTooltip>
-
-							{/* Reels Icon */}
 							<LightTooltip title={t('layout.reels')} placement='right' arrow>
 								<Link href='/reels' passHref>
 									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
@@ -100,8 +93,6 @@ const MiniSideBar = ({ children }) => {
 									</div>
 								</Link>
 							</LightTooltip>
-
-							{/* Messages Icon */}
 							<LightTooltip title={t('layout.message')} placement='right' arrow>
 								<Link href='/chats' passHref>
 									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
@@ -109,8 +100,6 @@ const MiniSideBar = ({ children }) => {
 									</div>
 								</Link>
 							</LightTooltip>
-
-							{/* Notifications Icon */}
 							<LightTooltip
 								title={t('layout.notification')}
 								placement='right'
@@ -120,15 +109,11 @@ const MiniSideBar = ({ children }) => {
 									{renderIcon('/notification', likeActive, like)}
 								</div>
 							</LightTooltip>
-
-							{/* Create Icon */}
 							<LightTooltip title={t('layout.create')} placement='right' arrow>
 								<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
 									{add}
 								</div>
 							</LightTooltip>
-
-							{/* Profile Icon */}
 							<LightTooltip title={t('layout.profile')} placement='right' arrow>
 								<Link href='/profile' passHref>
 									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
