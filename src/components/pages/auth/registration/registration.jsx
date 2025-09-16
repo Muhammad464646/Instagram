@@ -12,7 +12,6 @@ import { useRouter } from 'next/navigation'
 
 export default function RegisttrationComp() {
 	const { registrate } = useRegistration()
-
 	const [email, setEmail] = useState('')
 	const [userName, setUserName] = useState('')
 	const [fullName, setFullName] = useState('')
@@ -23,7 +22,6 @@ export default function RegisttrationComp() {
 
 	async function handleRegist(e) {
 		e.preventDefault()
-
 		const user = {
 			userName: e.target.userName.value,
 			fullName: e.target.fullName.value,
