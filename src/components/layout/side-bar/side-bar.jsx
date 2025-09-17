@@ -25,6 +25,7 @@ import {
   problemIcon,
   threads,
 } from '@/assets/icon/layout/svg';
+import Notification from '@/components/notification/Notification';
 
 
 const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
@@ -68,8 +69,7 @@ export default function SideBar({ children }) {
               <NavLink href="/explore" icon={compas} activeIcon={compasActive} label={t('layout.explore')} isActive={isActive} />
               <NavLink href="/reels" icon={video} activeIcon={videoActive} label={t('layout.reels')} isActive={isActive} />
               <NavLink href="/chats" icon={message} activeIcon={messageActive} label={t('layout.message')} isActive={isActive} />
-              <NavLink href="/notification" icon={like} activeIcon={likeActive} label={t('layout.notification')} isActive={isActive} />
-
+              <Notification isMin={false}/>
               <div className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer">
                 {action}
                 <p className="text-lg">{t('layout.create')}</p>
