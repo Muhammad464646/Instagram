@@ -9,6 +9,8 @@ import mockPhones from '../../../assets/img/pages/auth/registration/phones.png'
 
 import { useLogin } from '@/store/pages/auth/login/loginStore'
 import { useRouter } from 'next/navigation' // ✅ правильно для App Router
+import axiosRequest from '@/lib/axiosRequest'
+import axios from 'axios'
 
 export default function Login() {
 	const { login, loading, error } = useLogin()
@@ -18,12 +20,35 @@ export default function Login() {
 		password: 'password',
 	})
 
+	const getUsers = async (name) => {
+		try {
+			const { data } = await axios.get(`http://37.27.29.18:8003/User/get-users?UserName=${name}&PageSize=1000`, {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+				},
+			})
+			const find = data.data.find(i => i.userName === name.toLowerCase())
+			localStorage.setItem('userID', find.id)
+			return true
+		} catch (error) {
+			return false
+		}
+	}
+
+
 	const handleSubmit = async e => {
 		e.preventDefault()
 		const res = await login(form)
 		if (res.success) {
 			console.log('Login success, token saved in localStorage')
-			router.push('/')
+			const result = await getUsers(form.username)
+			if (!result) {
+				console.log('Failed to fetch user ID')
+				return
+			}
+			else {
+				router.push('/')
+			}
 		} else {
 			console.log('Login failed')
 		}
