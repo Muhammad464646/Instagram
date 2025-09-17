@@ -1,33 +1,54 @@
 "use client"
 import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg'
 import {
-	add,
-	compas,
-	compasActive,
-	homeIcon,
-	homeIconActive,
-	message,
-	messageActive,
-	video,
-	videoActive,
+  add,
+  compas,
+  compasActive,
+  homeIcon,
+  homeIconActive,
+  message,
+  messageActive,
+  video,
+  videoActive,
 } from '@/assets/icon/layout/svg'
+import axios from 'axios'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
-export default function BottomNavigation({children}) {
+export default function BottomNavigation({ children }) {
   const pathname = usePathname()
+  const [data, setData] = useState([])
+
+  const GetProfil = async () => {
+    try {
+      const { data } = await axios.get("http://37.27.29.18:8003/UserProfile/get-my-profile", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`
+        }
+      })
+      setData(data.data)
+    } catch (error) {
+
+    }
+  }
+
+  useEffect(() => {
+    GetProfil()
+  }, [])
+
 
   // Define reusable classes
-  const iconClass = "flex items-center gap-4 rounded-[8px] h-[52px] px-0 m-[0] justify-center"
-  const profileClass = "w-[25px] h-[25px] rounded-[50%]"
+  const iconClass = "flex items-center gap-4 rounded-[8px] h-[52px] relative px-0 m-[0] justify-center"
+  const profileClass = "w-[25px] h-[25px] rounded-[50%] object-cover"
 
   // Map of pathnames to icons
   const icons = {
-    '/': { active:homeIcon , inactive:  homeIconActive},
-    '/explore': { active: compas, inactive:  compasActive},
-    '/reels': { active: video, inactive:  videoActive},
-    '/chats': { active: message, inactive:  messageActive},
+    '/': { active: homeIcon, inactive: homeIconActive },
+    '/explore': { active: compas, inactive: compasActive },
+    '/reels': { active: video, inactive: videoActive },
+    '/chats': { active: message, inactive: messageActive },
     '/profile': { active: Profile, inactive: Profile }, // No icon state, just border logic
   }
 
@@ -70,15 +91,26 @@ export default function BottomNavigation({children}) {
           </Link>
 
           {/* Profile */}
-          <Link href="/profile">
+          {localStorage.getItem("access_token") ? <Link href="/profile">
+            <div className={iconClass}>
+              <Image
+                className={`${pathname === '/profile' ? 'border-[2px] border-solid border-[black]' : ''} ${profileClass}`}
+                src={data ? "http://37.27.29.18:8003/images/" + data?.image : Profile}
+                width={25}
+                height={25}
+                alt="Profile"
+              />
+            </div>
+          </Link> : <Link href="/login">
             <div className={iconClass}>
               <Image
                 className={`${pathname === '/profile' ? 'border-[2px] border-solid border-[black]' : ''} ${profileClass}`}
                 src={Profile}
+                fill
                 alt="Profile"
               />
             </div>
-          </Link>
+          </Link>}
         </div>
       </section>
     </div>

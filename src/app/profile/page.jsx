@@ -1,4 +1,4 @@
-import Profiles from "@/components/pages/profile/profile/profile";
+import Profiles from "@/components/pages/profile/profile/page";
 
 export default function Profile() {
 	return (
