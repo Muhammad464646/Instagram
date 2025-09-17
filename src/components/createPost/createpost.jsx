@@ -69,7 +69,7 @@ const ImageFilter = ({ imageSrc, selectedFilter, onFilterChange }) => {
 	)
 }
 
-function Createpost({ open, handleClose }) {
+function CreatePostDialog({ open, handleClose }) {
 	const [step, setStep] = useState(1)
 	const [selectedFile, setSelectedFile] = useState(null)
 	const [imagePreview, setImagePreview] = useState(null)
@@ -206,10 +206,9 @@ function Createpost({ open, handleClose }) {
 								},
 							}}
 							onClick={() => fileInputRef.current?.click()}
-						>
+						>    
 							<input
 								ref={fileInputRef}
-								accept='image/*'
 								style={{ display: 'none' }}
 								type='file'
 								onChange={handleFileChange}
@@ -333,4 +332,4 @@ function Createpost({ open, handleClose }) {
 	)
 }
 
-export default Createpost
+export default CreatePostDialog
