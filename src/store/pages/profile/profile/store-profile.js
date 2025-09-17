@@ -69,9 +69,58 @@ export const usePosts = create(set => ({
 export const useMy_Profile = create(set => ({
 	subscribers: null,
 	subscribtions: null,
+
+	dontFollowUser: async id => {
+		try {
+			await axios.delete(
+				'http://37.27.29.18:8003/FollowingRelationShip/delete-following-relation-ship?followingUserId=' +
+					id,
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+		} catch {}
+	},
+
+	followUser: async id => {
+		try {
+			await axios.post(
+				'http://37.27.29.18:8003/FollowingRelationShip/add-following-relation-ship?followingUserId=' +
+					id,
+				{},
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			const { data } = await axios.get(
+				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
+					id,
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ subscribtions: data?.data })
+		} catch (error) {}
+	},
+
 	getSubscribtions: async id => {
 		try {
-			const {data} = ax
+			const { data } = await axios.get(
+				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
+					id,
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ subscribtions: data?.data })
 		} catch (error) {}
 	},
 
@@ -92,6 +141,36 @@ export const useMy_Profile = create(set => ({
 				}
 			)
 			set({ subscribers: data?.data })
+		} catch (error) {}
+	},
+}))
+
+export const useGet_Storyes = create(set => ({
+	stories: null,
+	get_storyes: async () => {
+		try {
+			const { data } = await axios.get(
+				'http://37.27.29.18:8003/Story/get-my-stories',
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ stories: data?.data })
+		} catch (error) {}
+	},
+	get_other_storyes: async id => {
+		try {
+			const { data } = await axios.get(
+				'http://37.27.29.18:8003/Story/get-user-stories/' + id,
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ stories: data?.data })
 		} catch (error) {}
 	},
 }))
