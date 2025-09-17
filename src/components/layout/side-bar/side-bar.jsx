@@ -1,28 +1,12 @@
 'use client'
-import React, { useState, useRef } from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg'
-import {
-	Menu,
-	MenuItem,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogActions,
-	Button,
-	TextField,
-	Box,
-	IconButton,
-	Typography,
-	Divider,
-	styled,
-} from '@mui/material'
+import { Menu, MenuItem, Divider } from '@mui/material'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
-import CloseIcon from '@mui/icons-material/Close'
-import CloudUploadIcon from '@mui/icons-material/CloudUpload'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import CreatePost from '../../createPost/createpost'
 import {
 	homeIcon,
 	homeIconActive,
@@ -405,6 +389,47 @@ export default function SideBar({ children }) {
 
   const isActive = (path) => pathname === path ? 'font-bold' : 'font-normal'
 
+	threads,
+} from '@/assets/icon/layout/svg'
+
+const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
+	<Link
+		href={href}
+		className={`flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 ${isActive(
+			href
+		)}`}
+	>
+		{isActive(href) ? activeIcon : icon}
+		<p className='text-lg'>{label}</p>
+	</Link>
+)
+
+export default function SideBar({ children }) {
+	const pathname = usePathname()
+	const [anchorEl, setAnchorEl] = useState(null)
+	const [dialogOpen, setDialogOpen] = useState(false)
+	const open = Boolean(anchorEl)
+	const { t } = useTranslation()
+
+	const handleClick = event => {
+		setAnchorEl(event.currentTarget)
+	}
+
+	const handleClose = () => {
+		setAnchorEl(null)
+	}
+
+	const handleDialogOpen = () => {
+		setDialogOpen(true)
+	}
+
+	const handleDialogClose = () => {
+		setDialogOpen(false)
+	}
+
+	const isActive = path => (pathname === path ? 'font-bold' : 'font-normal')
+
+
 	return (
 		<div>
 			<CreatePost open={dialogOpen} handleClose={handleDialogClose} />
@@ -479,6 +504,32 @@ export default function SideBar({ children }) {
             </div>
 
 						<div className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100'>
+
+							<NavLink
+								href='/profile'
+								icon={
+									<Image
+										className={`${
+											pathname === '/profile'
+												? 'border-2 border-black rounded-full'
+												: ''
+										} h-10 w-10`}
+										src={Profile}
+										alt='Profile'
+									/>
+								}
+								label={t('layout.profile')}
+								isActive={isActive}
+							/>
+						</div>
+
+						<div className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100'>
+							{threads}
+							<p className='text-lg'>{t('layout.threads')}</p>
+						</div>
+
+						<div className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100'>
+
 							<button onClick={handleClick} className='flex gap-5'>
 								{setting}
 								<p className='text-lg'>{t('layout.more')}</p>
@@ -500,6 +551,8 @@ export default function SideBar({ children }) {
 					</div>
 				</div>
 			</section>
+
+
 
 			<div className='ml-[320px]'>{children}</div>
 		</div>
