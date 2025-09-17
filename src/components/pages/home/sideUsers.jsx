@@ -1,0 +1,84 @@
+// components/UserRecommendations.jsx
+'use client'
+
+import usePostStore from '@/store/pages/home/home'
+import { API_IMAGE } from '@/utils/config'
+import { useEffect, useState } from 'react'
+
+const UserRecommendations = () => {
+	const { users, fetchUsers, followToUser } = usePostStore()
+	const [isFetching, setIsFetching] = useState(false)
+	const filteredUsers = users.filter(el => el.avatar != '')
+	const [getAllUser, setGetAllUser] = useState(15)
+	// Загружаем пользователей при монтировании
+	useEffect(() => {
+		setIsFetching(true)
+		fetchUsers(getAllUser).finally(() => setIsFetching(false))
+		const sid = JSON.parse(
+			atob(localStorage.getItem('access_token')?.split('.')[1])
+		)?.sid
+		
+	}, [getAllUser])
+
+	return (
+		<div className='border-b border-gray-200 p-4 mt-[30px]'>
+			{/* Header */}
+			<div className='flex items-center justify-between mb-4'>
+				<h3 className='font-semibold text-xl'>Рекомендации для вас</h3>
+				<button
+					className='text-blue-500 text-[18px] hover:text-blue-600 transition-colors text-bold'
+					onClick={() => setGetAllUser(200)}
+				>
+					Все
+				</button>
+			</div>
+
+			{/* Users List */}
+			{isFetching ? (
+				<div className='animate-pulse space-y-3'>
+					{[...Array(15)].map((_, i) => (
+						<div key={i} className='flex items-center space-x-3'>
+							<div className='w-10 h-10 rounded-full bg-gray-300'></div>
+							<div className='flex-1'>
+								<div className='h-4 w-20 bg-gray-300 rounded'></div>
+								<div className='h-3 w-32 bg-gray-300 rounded mt-1'></div>
+							</div>
+							<div className='w-20 h-6 bg-gray-300 rounded'></div>
+						</div>
+					))}
+				</div>
+			) : (
+				<div className='space-y-3'>
+					{filteredUsers.map(user => (
+						<div key={user.id} className='flex items-center space-x-3'>
+							<img
+								src={API_IMAGE + '/' + user.avatar}
+								alt={user.userName}
+								width={40}
+								height={40}
+								className='w-10 h-10 rounded-full object-cover'
+							/>
+							<div className='flex-1'>
+								<p className='font-semibold text-sm'>{user.userName}</p>
+								<p className='text-xs text-gray-500'>
+									Подписаны {user.fullName.split(' ').slice(0, 2).join(' ')} и
+									ещё...
+								</p>
+							</div>
+							<button
+								onClick={() => followToUser(user.id,user.isSubscriber)}
+								className={`text-[17px] transition-colors ${
+  user.isSubscriber ? 'text-gray-400 ' : 'text-blue-500 hover:text-blue-600'
+}`}
+							>
+								 {user.isSubscriber?"Подписан":"Подписаться"}
+							</button>
+						</div>
+					))}
+				</div>
+			)}
+		</div>
+	)
+}
+
+export default UserRecommendations
