@@ -9,6 +9,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRegistration } from '@/store/pages/auth/registration/registrationStore'
 import { useRouter } from 'next/navigation'
+import axiosRequest from '@/lib/axiosRequest'
 
 export default function RegisttrationComp() {
 	const { registrate } = useRegistration()
@@ -29,10 +30,9 @@ export default function RegisttrationComp() {
 			password: e.target.password.value,
 			confirmPassword: e.target.confirmPassword.value,
 		}
-		console.log(user);
-		
-		let result = await registrate(user)
+		console.log(user)
 
+		let result = await registrate(user)
 		if (result.success) {
 			router.push('/login')
 		} else {

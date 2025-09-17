@@ -33,7 +33,7 @@ export default function RootLayout({ children }) {
   }, [windowWidth, pathname]);
 
   const wrapWithBar = (content) => {
-    if (typeof window !== "undefined" && localStorage.getItem("access_token")) {
+    if (typeof window !== "undefined" && pathname !== "/login" && pathname !== "/register") {
       switch (barType) {
         case "bottom":
           return <BottomNavigation>{content}</BottomNavigation>;
@@ -50,7 +50,7 @@ export default function RootLayout({ children }) {
   return (
     <TranslatorProvider>
       <html lang="en">
-        <body className="h-full">
+        <body className="">
           <ThemeWrapper>{wrapWithBar(children)}</ThemeWrapper>
         </body>
       </html>
