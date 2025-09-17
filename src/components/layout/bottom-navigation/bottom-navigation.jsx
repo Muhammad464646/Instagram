@@ -53,7 +53,7 @@ export default function BottomNavigation({ children }) {
   }
 
   return (
-    <div>
+    <>
       {children}
       <section className="fixed w-[100%] z-[10] bottom-0">
         <div className="flex gap-[0.5rem] mt-4 align-bottom bg-white justify-evenly">
@@ -113,6 +113,6 @@ export default function BottomNavigation({ children }) {
           </Link>}
         </div>
       </section>
-    </div>
+    </>
   )
 }
