@@ -1,5 +1,260 @@
 "use client";
 
+import { useData } from "@/store/pages/reels/reels";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import {
+  Modal,
+  Box,
+  Typography,
+  IconButton,
+  TextField,
+  Button,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+
 export default function Reals() {
-  return <div>reels</div>;
+  const { data, GetReels, AddLike } = useData((state) => state);
+
+  const [animating, setAnimating] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
+
+  //FUNC FOR LIKES
+  // const [likedId, setLikedId] = useState();
+  // const [liked, setLiked] = useState(false);
+  const handleClick = (id) => {
+    setAnimating(true);
+    AddLike(id);
+    setTimeout(() => setAnimating(false), 300);
+  };
+
+  //FUNC FOR COMMENT
+  const [open, setOpen] = useState(false);
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
+
+  //SRCOLLING PARAMS
+  const onScroll = () => {
+    const [loadedVideos, setLoadedVideos] = useState({});
+    const scrollTop = constainerRef.current.scrollTop;
+    const height = containerRef.current.clientHeight;
+    const newIndex = Math.round(scrollTop / height);
+    if (newIndex !== currentIndex) {
+      setCurrentIndex(newIndex);
+    }
+  };
+
+  useEffect(() => {});
+
+  useEffect(() => {
+    GetReels();
+  }, [GetReels]);
+  return (
+    <section className="bg-[rgb(255,255,255)] w-[100%] h-[100vh] flex justify-center">
+      <div className="mainSection w-[590px] h-[100%] overflow-scroll items-center gap-[20px] flex flex-col">
+        {data?.map((user) => {
+          console.log(user);
+          return (
+            <>
+              {/* <h1 key={user.images} className="text-white text-[20px]">
+                {user.userName}
+              </h1> */}
+              <div className="min-h-[696px] w-[490px] flex  gap-[30px] items-center">
+                <div className="MainReelsDiv  relative h-full w-[80%] bg-[#d3d3d3] flex items-center justify-center overflow-hidden rounded-lg  shadow-[#464646]">
+                  <div className="absolute -inset-10 bg-gradient-to-b from-[#a7a7a7] via-[#ffffff] to-[#8b8b8b] blur-xl "></div>
+                  <video
+                    // controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    src={`http://37.27.29.18:8003/images/${user.images}`}
+                    className="relative w-full shadow-2xs shadow-black "
+                  ></video>
+                  <div className="absolute z-10 bottom-[10px] p-[20px] w-[100%]  flex items-center justify-between">
+                    <div className="flex gap-[10px]">
+                      <div className="w-[35px] h-[35px] rounded-full over">
+                        <Image
+                          width={100}
+                          height={100}
+                          src={`http://37.27.29.18:8003/images/${user?.userImage}`}
+                          className="w-[100%] h-[100%] rounded-full"
+                          alt=""
+                        />
+                      </div>
+                      <div className="flex flex-col">
+                        <h1 className="text-white font-semibold">
+                          {user.userName}
+                        </h1>
+
+                        <h1 className="text-white text-[12px]">{user.title}</h1>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setIsFollowing(!isFollowing)}
+                      className={`${
+                        isFollowing ? "border text-white" : "border  text-white"
+                      } hover:opacity-90 font-semibold text-sm px-2 py-2 rounded-[10px] transition`}
+                    >
+                      {isFollowing ? "Вы подписаны" : "Подписаться"}
+                    </button>
+                  </div>
+                </div>
+                <div className="flex h-[100%] justify-end items-center flex-col gap-[30px] pb-[10px]">
+                  <div className="flex flex-col gap-[15px] justify-center items-center">
+                    {/* LIKE_BTN */}
+                    <div className=" flex flex-col  items-center justify-center">
+                      <button
+                        onClick={() => handleClick(user.postId)}
+                        aria-pressed={user.postLike}
+                        aria-label={user.postLike == false ? "Unlike" : "Like"}
+                        className="focus:outline-none"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 48 48"
+                          fill={user.postLike == false ? "#ff2929" : "none"}
+                          stroke={user.postLike == false ? "#ff2929" : "black"}
+                          strokeWidth={3}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className={`
+          w-[30px] h-[30px] cursor-pointer transition-transform duration-150
+          ${animating ? "animate-like" : ""}
+        `}
+                        >
+                          <path d="M34.6 6.1c-4.5 0-6.7 3-8.6 5.4-1.9-2.4-4.1-5.4-8.6-5.4-5.7 0-10.4 5.1-10.4 11.4 0 7.8 7.5 13.1 18.8 22.4l1.2 1 1.2-1c11.3-9.3 18.8-14.6 18.8-22.4 0-6.3-4.7-11.4-10.4-11.4z" />
+                        </svg>
+
+                        <style jsx>{`
+                          @keyframes likePulse {
+                            0% {
+                              transform: scale(1);
+                            }
+                            50% {
+                              transform: scale(1.3);
+                            }
+                            100% {
+                              transform: scale(1);
+                            }
+                          }
+                          .animate-like {
+                            animation: likePulse 300ms ease forwards;
+                          }
+                        `}</style>
+                      </button>
+                      <h1>{user.postLikeCount}</h1>
+                    </div>
+                    {/* COMMENT_BTN */}
+                    <div className="flex flex-col  items-center justify-center">
+                      <svg
+                        onClick={handleOpen}
+                        aria-label="Комментировать"
+                        class="x1lliihq x1n2onr6 xyb1xck"
+                        fill="currentColor"
+                        height="24"
+                        role="img"
+                        viewBox="0 0 24 24"
+                        width="24"
+                      >
+                        <title>Комментировать</title>
+                        <path
+                          d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        ></path>
+                      </svg>
+                      <h1>{user.commentCount}</h1>
+                    </div>
+                    {/* SEND_BTN */}
+                    <button>
+                      <svg
+                        aria-label="Поделиться"
+                        class="x1lliihq x1n2onr6 xyb1xck"
+                        fill="currentColor"
+                        height="24"
+                        role="img"
+                        viewBox="0 0 24 24"
+                        width="24"
+                      >
+                        <title>Поделиться</title>
+                        <line
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          x1="22"
+                          x2="9.218"
+                          y1="3"
+                          y2="10.083"
+                        ></line>
+                        <polygon
+                          fill="none"
+                          points="11.698 20.334 22 3.001 2 3.001 9.218 10.084 11.698 20.334"
+                          stroke="currentColor"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                        ></polygon>
+                      </svg>
+                    </button>
+                  </div>
+                  {/* SAVE_BTN */}
+                  <button>
+                    <svg
+                      aria-label="Сохранить"
+                      class="x1lliihq x1n2onr6 xyb1xck"
+                      fill="currentColor"
+                      height="24"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      width="24"
+                    >
+                      <title>Сохранить</title>
+                      <polygon
+                        fill="none"
+                        points="20 21 12 13.44 4 21 4 3 20 3 20 21"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                      ></polygon>
+                    </svg>
+                  </button>
+                  {/* OPTION_BTN */}
+                  <button>
+                    <svg
+                      aria-label="Ещё"
+                      class="x1lliihq x1n2onr6 xyb1xck"
+                      fill="currentColor"
+                      height="24"
+                      role="img"
+                      viewBox="0 0 24 24"
+                      width="24"
+                    >
+                      <title>Ещё</title>
+                      <circle cx="12" cy="12" r="1.5"></circle>
+                      <circle cx="6" cy="12" r="1.5"></circle>
+                      <circle cx="18" cy="12" r="1.5"></circle>
+                    </svg>
+                  </button>
+                  {/* MUSIC_BTN */}
+                  <div className="w-[30px] rounded-[5px] border h-[30px] bg-amber-300 flex items-center justify-center overflow-hidden">
+                    <Image
+                      width={120}
+                      height={120}
+                      src={`http://37.27.29.18:8003/images/${user?.userImage}`}
+                      className="w-[100%] h-[100%]"
+                      alt=""
+                    />
+                  </div>
+                </div>
+              </div>
+            </>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
