@@ -1,5 +1,5 @@
 "use client"
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Menu, MenuItem, Tooltip, tooltipClasses } from '@mui/material'
 import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg'
@@ -27,6 +27,7 @@ import {
 	video,
 	videoActive,
 } from '@/assets/icon/layout/svg'
+import axios from 'axios'
 
 const LightTooltip = styled(({ className, ...props }) => (
 	<Tooltip {...props} classes={{ popper: className }} />
@@ -48,6 +49,25 @@ const MiniSideBar = ({ children }) => {
 	// const [anchorEl, setAnchorEl] = (useState < null) | (HTMLElement > null)
 	// const open = Boolean(anchorEl)
 	const { t } = useTranslation()
+
+	const [data, setData] = useState([])
+
+	const GetProfil = async () => {
+		try {
+			const { data } = await axios.get("http://37.27.29.18:8003/UserProfile/get-my-profile", {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem("access_token")}`
+				}
+			})
+			setData(data.data)
+		} catch (error) {
+
+		}
+	}
+
+	useEffect(() => {
+		GetProfil()
+	}, [])
 
 	// const handleClick = event => setAnchorEl(event.currentTarget)
 	// const handleClose = () => setAnchorEl(null)
@@ -115,19 +135,33 @@ const MiniSideBar = ({ children }) => {
 								</div>
 							</LightTooltip>
 							<LightTooltip title={t('layout.profile')} placement='right' arrow>
-								<Link href='/profile' passHref>
+								{data ? <Link href='/profile' passHref>
 									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
 										<Image
-											className={`${
-												router.pathname === '/profile'
-													? 'border-[2px] border-solid border-[black] rounded-[50%]'
-													: 'font-[400]'
-											} text-[16px] block w-[25px] h-[25px]`}
-											src={Profile}
+											className={`${router.pathname === '/profile'
+												? 'border-[2px] border-solid border-[black] rounded-[50%]'
+												: 'font-[400]'
+												} text-[16px] rounded-full object-cover block`}
+											src={data ? "http://37.27.29.18:8003/images/" +	 data?.image : Profile}
+											width={25}
+											height={25}
 											alt='Profile'
 										/>
 									</div>
-								</Link>
+								</Link> : <Link href='/login' passHref>
+									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
+										<Image
+											className={`${router.pathname === '/profile'
+												? 'border-[2px] border-solid border-[black] rounded-[50%]'
+												: 'font-[400]'
+												} text-[16px] block w-[25px] h-[25px]`}
+											src={Profile}
+											width={25}
+											height={25}
+											alt='Profile'
+										/>
+									</div>
+								</Link>}
 							</LightTooltip>
 						</div>
 					</div>
