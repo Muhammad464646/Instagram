@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useCallback, useEffect } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg'
@@ -17,12 +17,15 @@ import {
 	Typography,
 	Divider,
 	styled,
+	InputBase,
+	Drawer,
 } from '@mui/material'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import CloseIcon from '@mui/icons-material/Close'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import debounce from "lodash.debounce";
 import {
 	homeIcon,
 	homeIconActive,
@@ -42,6 +45,9 @@ import {
 	problemIcon,
 	threads,
 } from '@/assets/icon/layout/svg'
+import { SearchIcon } from 'lucide-react'
+import { useUserStore } from '@/hook/GetUser'
+import { useRouter } from 'next/router'
 
 const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
 	<Link
@@ -60,6 +66,28 @@ export default function SideBar({ children }) {
 	const [anchorEl, setAnchorEl] = useState(null);
 	const open = Boolean(anchorEl);
 	const { t } = useTranslation();
+
+
+	const [open1, setOpen] = useState(false);
+	const [query, setQuery] = useState("")
+	const [showDropdown, setShowDropdown] = useState(false)
+
+	const toggleDrawer = (newOpen) => () => {
+		setOpen(newOpen);
+	};
+
+	const debouncedSearch = useCallback(
+		debounce((value) => searchUsers(value), 400),
+		[]
+	)
+
+	useEffect(() => {
+		debouncedSearch(query)
+		return () => debouncedSearch.cancel()
+	}, [query])
+
+	const { users, loading, searchUsers, AddSearchHystory } = useUserStore()
+	console.log('users', users);
 
 	const handleClick = (event) => {
 		setAnchorEl(event.currentTarget);
@@ -80,63 +108,64 @@ export default function SideBar({ children }) {
 	const isActive = path => (pathname === path ? 'font-bold' : 'font-normal')
 
 	const DrawerList = (
-      <Box sx={{ width: 350, p: 4, backgroundColor: "#fafafa" }} role="presentation">
-      <div>
-        <article className="flex justify-between items-center mb-4">
-          <h1 className='text-[32px] font-medium'>Search</h1>
-          <IconButton onClick={() => setQuery("")}>
-            <CloseIcon onClick={toggleDrawer(false)} />
-          </IconButton>
-        </article>
-      
-        <hr className="mb-4" />
+		<Box sx={{ width: 350, p: 4, backgroundColor: "#fafafa" }} role="presentation">
+			<div>
+				<article className="flex justify-between items-center mb-4">
+					<h1 className='text-[32px] font-medium'>Search</h1>
+					<IconButton onClick={() => setQuery("")}>
+						<CloseIcon onClick={toggleDrawer(false)} />
+					</IconButton>
+				</article>
+				<hr className="mb-4" />
+				<div className="relative w-full">
+					<div className="flex items-center border rounded-md overflow-hidden">
+						<div className="px-3">
+							<SearchIcon className="text-gray-500" />
+						</div>
+						<InputBase
+							value={query}
+							placeholder="Поиск"
+							className="flex-1 px-2 py-2"
+							onFocus={() => setShowDropdown(true)}
+							onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
+							onChange={(e) => setQuery(e.target.value)}
+						/>
+					</div>
 
-        <div className="relative w-full">
-          <div className="flex items-center border rounded-md overflow-hidden">
-            <div className="px-3">
-              <SearchIcon className="text-gray-500" />
-            </div>
-            <InputBase
-              value={query}
-              placeholder="Поиск"
-              className="flex-1 px-2 py-2"
-              onFocus={() => setShowDropdown(true)}
-              onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
+					{showDropdown && query && (
+						<div className="absolute top-full mt-2 w-full bg-white border rounded-md shadow-lg max-h-60 overflow-y-auto z-50">
+							{loading && <p className="p-2 text-gray-500">Загрузка...</p>}
 
-          {showDropdown && query && (
-            <div className="absolute top-full mt-2 w-full bg-white border rounded-md shadow-lg max-h-60 overflow-y-auto z-50">
-              {loading && <p className="p-2 text-gray-500">Загрузка...</p>}
+							{!loading && users.length === 0 && (
+								<p className="p-2 text-gray-500">Нет результатов</p>
+							)}
+							{users.map((user) => (
+								<Link
+									href={`/profile/${user.id}`}
+									key={user.id}
+									className="p-2 hover:bg-gray-100 cursor-pointer flex items-center gap-3"
 
-              {!loading && users.length === 0 && (
-                <p className="p-2 text-gray-500">Нет результатов</p>
-              )}
-
-              {users.map((user) => (
-                <div
-                  key={user.id}
-                  className="p-2 hover:bg-gray-100 cursor-pointer flex items-center gap-3"
-                  onClick={() => console.log("Открыть профиль:", user.userName)}
-                >
-                  <img
-                    src={`http://37.27.29.18:8003/images/${user.avatar}`}
-                    alt={user.userName}
-                    className="w-10 h-10 rounded-full border"
-                  />
-                  <span className="font-medium">{user.userName}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </Box>
-  );
+								>
+									<img
+										src={`http://37.27.29.18:8003/images/${user.avatar}`}
+										alt={user.userName}
+										className="w-10 h-10 rounded-full border"
+									/>
+									<span className="font-medium">{user.userName}</span>
+								</Link>
+							))}
+						</div>
+					)}
+				</div>
+			</div>
+			<hr />
+			<h1 className='mt-[30%] font-black text-[20px]'>recent</h1>
+			
+		</Box>
+	);
 	return (
 		<div>
-			
+
 			<Drawer open={open1} onClose={toggleDrawer(false)}>
 				{DrawerList}
 			</Drawer>
