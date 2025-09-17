@@ -14,7 +14,6 @@ export const useLogin = create(set => ({
 			if (data?.data) {
 				localStorage.setItem('access_token', data.data)
 			}
-
 			return { success: true, data }
 		} catch (error) {
 			console.error(error)

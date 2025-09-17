@@ -1,12 +1,31 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState, useRef, useCallback, useEffect } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg'
-import { Menu, MenuItem, Divider } from '@mui/material'
+import {
+	Menu,
+	MenuItem,
+	Dialog,
+	DialogTitle,
+	DialogContent,
+	DialogActions,
+	Button,
+	TextField,
+	Box,
+	IconButton,
+	Typography,
+	Divider,
+	styled,
+	InputBase,
+	Drawer,
+} from '@mui/material'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
-import CreatePost from '../../createPost/createpost'
+import CloseIcon from '@mui/icons-material/Close'
+import CloudUploadIcon from '@mui/icons-material/CloudUpload'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import debounce from "lodash.debounce";
 import {
 	homeIcon,
 	homeIconActive,
@@ -391,6 +410,9 @@ export default function SideBar({ children }) {
 
 	threads,
 } from '@/assets/icon/layout/svg'
+import { SearchIcon } from 'lucide-react'
+import { useUserStore } from '@/hook/GetUser'
+import { useRouter } from 'next/router'
 
 const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
 	<Link
@@ -405,15 +427,36 @@ const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
 )
 
 export default function SideBar({ children }) {
-	const pathname = usePathname()
-	const [anchorEl, setAnchorEl] = useState(null)
-	const [dialogOpen, setDialogOpen] = useState(false)
-	const open = Boolean(anchorEl)
-	const { t } = useTranslation()
+	const pathname = usePathname();
+	const [anchorEl, setAnchorEl] = useState(null);
+	const open = Boolean(anchorEl);
+	const { t } = useTranslation();
 
-	const handleClick = event => {
-		setAnchorEl(event.currentTarget)
-	}
+
+	const [open1, setOpen] = useState(false);
+	const [query, setQuery] = useState("")
+	const [showDropdown, setShowDropdown] = useState(false)
+
+	const toggleDrawer = (newOpen) => () => {
+		setOpen(newOpen);
+	};
+
+	const debouncedSearch = useCallback(
+		debounce((value) => searchUsers(value), 400),
+		[]
+	)
+
+	useEffect(() => {
+		debouncedSearch(query)
+		return () => debouncedSearch.cancel()
+	}, [query])
+
+	const { users, loading, searchUsers, AddSearchHystory } = useUserStore()
+	console.log('users', users);
+
+	const handleClick = (event) => {
+		setAnchorEl(event.currentTarget);
+	};
 
 	const handleClose = () => {
 		setAnchorEl(null)
@@ -432,8 +475,10 @@ export default function SideBar({ children }) {
 
 	return (
 		<div>
-			<CreatePost open={dialogOpen} handleClose={handleDialogClose} />
 
+			<Drawer open={open1} onClose={toggleDrawer(false)}>
+				{DrawerList}
+			</Drawer>
 			<section className='w-[320px] h-[100%] fixed border-r-2 border-gray-300'>
 				<div className='sideBar h-full pb-[100px]'>
 					<div className='m-auto pt-[20px] ml-[20px] flex pb-[10px] mt-[20px]'>
@@ -449,13 +494,14 @@ export default function SideBar({ children }) {
 								label={t('layout.home')}
 								isActive={isActive}
 							/>
-							<NavLink
-								href='/search'
-								icon={searchIcon}
-								activeIcon={searchIconActive}
-								label={t('layout.search')}
-								isActive={isActive}
-							/>
+							<button
+								onClick={toggleDrawer(true)}
+								className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 text-left"
+							>
+								{searchIcon}
+								<p className="text-lg">{t('layout.search')}</p>
+							</button>
+
 							<NavLink
 								href='/explore'
 								icon={compas}
@@ -509,11 +555,10 @@ export default function SideBar({ children }) {
 								href='/profile'
 								icon={
 									<Image
-										className={`${
-											pathname === '/profile'
-												? 'border-2 border-black rounded-full'
-												: ''
-										} h-10 w-10`}
+										className={`${pathname === '/profile'
+											? 'border-2 border-black rounded-full'
+											: ''
+											} h-10 w-10`}
 										src={Profile}
 										alt='Profile'
 									/>

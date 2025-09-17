@@ -9,7 +9,6 @@ export default function ProfileByID() {
 	React.useEffect(() => {
 		router.push(`/profile/${id}/posts`)
 	}, [router])
-
 	if (pathname === `/profile/${id}`) {
 		return <div className='flex justify-center items-center h-[20vh]'><div className='animate-spin size-[100px] border-b-2 border-pink-500 rounded-full' /></div>
 	}
