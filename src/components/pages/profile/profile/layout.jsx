@@ -7,7 +7,7 @@ import { Camera, Bookmark } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg'
 import Image from 'next/image'
-import { useMy_Profile, useProfiles } from '@/store/pages/profile/profile/store-profile'
+import { useGet_Storyes, useMy_Profile, useProfiles } from '@/store/pages/profile/profile/store-profile'
 import { Tooltip } from '@mui/material'
 
 
@@ -50,6 +50,7 @@ function ProfileTabs() {
 export default function ClientProfile({ children }) {
 	const { data, getMyProfile, getUserProfile } = useProfiles()
 	const { subscribers: data2, getSubscribers: GetSubscribers } = useMy_Profile()
+	const { stories, get_storyes, get_other_storyes } = useGet_Storyes()
 	const pathname = usePathname()
 	const { "profile-by-id": id } = useParams()
 	const [open, setOpen] = useState(false)
@@ -57,9 +58,11 @@ export default function ClientProfile({ children }) {
 		GetSubscribers(pathname, id)
 		if (pathname === "/profile/posts" || pathname === "/profile" || pathname === "/profile/saved") {
 			getMyProfile()
+			get_storyes()
 		}
 		else {
 			getUserProfile(id)
+			get_other_storyes(id)
 		}
 	}, [pathname])
 
@@ -131,17 +134,20 @@ export default function ClientProfile({ children }) {
 						</span>
 					</div>
 
-					{data2?.map((i, idx) => (
-						<Link href={`/profile/${i.userShortInfo.userId}/posts`} key={idx} className="flex flex-col items-center gap-1 w-[80px] h-[82px] flex-shrink-0">
-							<div className="relative w-[66px] h-[66px] rounded-full border-2 border-blue-200">
-								<Image src={i.userShortInfo?.image ? "http://37.27.29.18:8003/images/" + i.userShortInfo?.image : Profile} className='rounded-full object-cover' alt="avatar" fill />
-							</div>
+					{stories?.stories?.map((i, idx) => {
+						console.log(i)
+						return (
+							<div key={idx} className="flex flex-col items-center gap-1 w-[80px] h-[82px] flex-shrink-0">
+								<div className="relative w-[66px] h-[66px] rounded-full border-2 border-blue-200">
+									<Image src={`http://37.27.29.18:8003/images/${i.fileName}`} className='rounded-full object-cover' alt="avatar" fill />
+								</div>
 
-							<span className="w-[74px] h-4 text-xs truncate leading-4 text-center text-gray-900 lowercase tracking-tight">
-								{i?.userShortInfo?.userName}
-							</span>
-						</Link>
-					))}
+								<span className="w-[74px] h-4 text-xs truncate leading-4 text-center text-gray-900 lowercase tracking-tight">
+									{i?.userShortInfo?.userName}
+								</span>
+							</div>
+						)
+					})}
 				</div>
 
 				<ProfileTabs />
