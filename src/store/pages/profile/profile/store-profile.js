@@ -147,17 +147,18 @@ export const useMy_Profile = create(set => ({
 
 export const useGet_Storyes = create(set => ({
 	stories: null,
+	my_story: null,
 	get_storyes: async () => {
 		try {
 			const { data } = await axios.get(
-				'http://37.27.29.18:8003/Story/get-my-stories',
+				'http://37.27.29.18:8003/Story/get-stories',
 				{
 					headers: {
 						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
 					},
 				}
 			)
-			set({ stories: data?.data })
+			set({ stories: data })
 		} catch (error) {}
 	},
 	get_other_storyes: async id => {
