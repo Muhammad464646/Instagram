@@ -27,7 +27,7 @@ const usePostStore = create((set, get) => ({
 					? {
 							...post,
 							postLike: !post.postLike,
-							postLikeCount: post.postLikeCount + (post.postLike ? -1 : 1), // если лайк уже был, убираем
+							postLikeCount: post.postLikeCount + (post.postLike ? -1 : 1),
 					  }
 					: post
 			)
@@ -40,10 +40,10 @@ const usePostStore = create((set, get) => ({
 			if (currentPost?.postLike) {
 				// если теперь в избранном → like-post
 				await axiosRequest.post(`/Post/like-post?postId=${postId}`)
-				await get().fetchPosts()
+				// await get().fetchPosts()
 			} else {
 				await axiosRequest.post(`/Post/like-post?postId=${postId}`)
-				await get().fetchPosts()
+				// await get().fetchPosts()
 			}
 		} catch (err) {
 			console.error('Ошибка при изменении избранного:', err)
@@ -68,7 +68,7 @@ const usePostStore = create((set, get) => ({
 			),
 		}))
 		await axiosRequest.post(`/Post/add-post-favorite`, { postId: postId })
-		await get().fetchPosts()
+		// await get().fetchPosts()
 	},
 
 	fetchPosts: async () => {
@@ -117,16 +117,41 @@ const usePostStore = create((set, get) => ({
 	},
 
 	addComment: async comment => {
-		set({ loading: true, error: null })
-		try {
-			await axiosRequest.post('/Post/add-comment', comment)
-			set({ loading: false })
-			await get().fetchPosts()
-		} catch (err) {
-			set({ error: 'Ошибка загрузки постов', loading: false })
-		}
-	},
+	const sid = JSON.parse(
+		atob(localStorage.getItem('access_token')?.split('.')[1])
+	)?.sid;
 
+	const newComment = {
+		postCommentId: Date.now(), // или crypto.randomUUID()
+		userId: sid,
+		userName: 'Ismoil',
+		userImage: 'bfc78865-5de7-449c-8f06-a030a721dc3b.png',
+		dateCommented: new Date().toISOString(), // текущая дата
+		comment: comment.comment,
+	};
+
+	set(state => ({
+		posts: state.posts.map(post =>
+			post.postId === comment.postId
+				? {
+						...post,
+						comments: [...(post.comments || []), newComment], // <-- Исправлено + защита
+				  }
+				: post
+		),
+	}));
+
+	console.log(newComment);
+
+	try {
+		await axiosRequest.post('/Post/add-comment', comment);
+		// set({ loading: false })
+		// await get().fetchPosts()
+	} catch (err) {
+		set({ error: 'Ошибка загрузки постов', loading: false });
+		// Опционально: откатить optimistic update
+	}
+},
 	followToUser: async (userId, isSubscriber) => {
 		set({ loading: true, error: null })
 
@@ -151,8 +176,8 @@ const usePostStore = create((set, get) => ({
 			}
 
 			set({ loading: false })
-			await get().fetchPosts()
-			await get().fetchUsers()
+			// await get().fetchPosts()
+			// await get().fetchUsers()
 		} catch (err) {
 			console.error(err)
 			set({ error: 'Ошибка обновления подписки', loading: false })
