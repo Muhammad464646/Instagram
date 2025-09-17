@@ -28,6 +28,8 @@ export const useUserStore = create((set) => ({
     } catch (error) {
       console.error(error);
     }
-  }
+  },
 }))
+
+
 

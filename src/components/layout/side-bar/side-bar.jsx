@@ -131,7 +131,6 @@ export default function SideBar({ children }) {
 							onChange={(e) => setQuery(e.target.value)}
 						/>
 					</div>
-
 					{showDropdown && query && (
 						<div className="absolute top-full mt-2 w-full bg-white border rounded-md shadow-lg max-h-60 overflow-y-auto z-50">
 							{loading && <p className="p-2 text-gray-500">Загрузка...</p>}
@@ -157,10 +156,7 @@ export default function SideBar({ children }) {
 						</div>
 					)}
 				</div>
-			</div>
-			<hr />
-			<h1 className='mt-[30%] font-black text-[20px]'>recent</h1>
-			
+			</div>			
 		</Box>
 	);
 	return (
