@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react'
 import { API } from '@/lib/api'
-import { useReelsPage } from '@/store/pages/reels/reels'
+// import { useReelsPage } from '@/store/pages/reels/reels'
 
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import FavoriteIcon from '@mui/icons-material/Favorite'
