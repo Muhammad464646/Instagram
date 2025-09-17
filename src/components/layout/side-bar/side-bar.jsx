@@ -1,11 +1,11 @@
 "use client"
-import { useState } from 'react';
-import Link from 'next/link';
-import { useTranslation } from 'react-i18next';
-import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg';
-import { Menu, MenuItem } from '@mui/material';
-import { usePathname } from 'next/navigation';
-import Image from 'next/image';
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
+import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg'
+import { Menu, MenuItem } from '@mui/material'
+import { usePathname } from 'next/navigation'
+import Image from 'next/image'
 import {
   homeIcon,
   homeIconActive,
@@ -24,7 +24,8 @@ import {
   savedIcon,
   problemIcon,
   threads,
-} from '@/assets/icon/layout/svg';
+} from '@/assets/icon/layout/svg'
+import axios from 'axios'
 
 
 const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
@@ -35,24 +36,42 @@ const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
     {isActive(href) ? activeIcon : icon}
     <p className="text-lg">{label}</p>
   </Link>
-);
+)
 
 
 export default function SideBar({ children }) {
-  const pathname = usePathname();
-  const [anchorEl, setAnchorEl] = useState(null);
-  const open = Boolean(anchorEl);
-  const { t } = useTranslation();
+  const pathname = usePathname()
+  const [anchorEl, setAnchorEl] = useState(null)
+  const open = Boolean(anchorEl)
+  const { t } = useTranslation()
+  const [data, setData] = useState([])
+
+  const GetProfil = async () => {
+    try {
+      const { data } = await axios.get("http://37.27.29.18:8003/UserProfile/get-my-profile", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`
+        }
+      })
+      setData(data.data)
+    } catch (error) {
+
+    }
+  }
+
+  useEffect(() => {
+    GetProfil()
+  }, [])
 
   const handleClick = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
+    setAnchorEl(event.currentTarget)
+  }
 
   const handleClose = () => {
-    setAnchorEl(null);
-  };
+    setAnchorEl(null)
+  }
 
-  const isActive = (path) => pathname === path ? 'font-bold' : 'font-normal';
+  const isActive = (path) => pathname === path ? 'font-bold' : 'font-normal'
 
   return (
     <div>
@@ -75,12 +94,14 @@ export default function SideBar({ children }) {
                 <p className="text-lg">{t('layout.create')}</p>
               </div>
 
-              <NavLink href="/profile" icon={<Image className={`${pathname === '/profile' ? 'border-2 border-black rounded-full' : ''} h-10 w-10`} src={Profile} alt="Profile" />} label={t('layout.profile')} isActive={isActive} />
+              {localStorage.getItem("access_token") ?
+                <NavLink href="/profile" icon={<Image className={`${pathname === '/profile' ? 'border-2 border-black rounded-full' : ''} h-10 w-10`} src={data?.image ? "http://37.27.29.18:8003/images/" + data?.image : Profile} alt="Profile" />} label={t('layout.profile')} isActive={isActive} /> :
+                <NavLink href="/login" icon={<Image className={`${pathname === '/profile' ? 'border-2 border-black rounded-full' : ''} h-10 w-10`} src={Profile} alt="Profile" />} label={t('layout.profile')} isActive={isActive} />}
             </div>
 
             <div className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100">
               {threads}
-              <p className="text-lg">{t('layout.threads')}qdw</p>
+              <p className="text-lg">{data?.userName}</p>
             </div>
 
             <div className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100">
@@ -95,7 +116,7 @@ export default function SideBar({ children }) {
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
                 transformOrigin={{ vertical: 'top', horizontal: 'center' }}
               >
-               
+
               </Menu>
             </div>
           </div>
@@ -106,5 +127,5 @@ export default function SideBar({ children }) {
         {children}
       </div>
     </div>
-  );
+  )
 }
