@@ -23,7 +23,11 @@ export default function RootLayout({ children }) {
 
   const barType = useMemo(() => {
     if (windowWidth <= 767) return "bottom";
-    if (windowWidth <= 1279 || pathname === "/search" || pathname.includes("chat"))
+    if (
+      windowWidth <= 1279 ||
+      pathname === "/search" ||
+      pathname.includes("chat")
+    )
       return "minibar";
     return "bar";
   }, [windowWidth, pathname]);
@@ -42,6 +46,7 @@ export default function RootLayout({ children }) {
     return content;
   };
 
+  
   return (
     <TranslatorProvider>
       <html lang="en">

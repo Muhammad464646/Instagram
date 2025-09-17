@@ -23,7 +23,6 @@ export default function RegisttrationComp() {
 
 	async function handleRegist(e) {
 		e.preventDefault()
-
 		const user = {
 			userName: e.target.userName.value,
 			fullName: e.target.fullName.value,

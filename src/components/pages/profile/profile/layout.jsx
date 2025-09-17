@@ -15,7 +15,7 @@ function ProfileTabs() {
 	const pathname = usePathname()
 	const isActive = (path) => pathname === path
 	return (
-		<div className="flex flex-row justify-center items-start gap-5 w-full h-12 border-t border-gray-200">
+		<>{["/profile/posts", "/profile", "/profile/saved"].some((item) => item === pathname) && <div className="flex flex-row justify-center items-start gap-5 w-full h-12 border-t border-gray-200">
 			{[
 				{
 					label: 'Posts',
@@ -30,7 +30,7 @@ function ProfileTabs() {
 						: pathname.split("/").slice(0, 3).join("/") + '/saved'
 				},
 			].map((tab) => (
-				["/profile/posts", "/profile", "/profile/saved"].some((item) => item === pathname) ? <Link
+				<Link
 					key={tab.path}
 					href={tab.path}
 					className={`flex flex-col justify-center items-center relative h-12 ${isActive(tab.path) ? 'text-blue-600' : 'text-gray-500'
@@ -41,9 +41,9 @@ function ProfileTabs() {
 						<span>{tab.icon}</span>
 						<span className="font-medium text-base leading-6">{tab.label}</span>
 					</div>
-				</Link> : <></>
+				</Link>
 			))}
-		</div>
+		</div>}</>
 	)
 }
 
@@ -76,7 +76,7 @@ export default function ClientProfile({ children }) {
 		<div className="relative w-full mx-auto overflow-hidden text-sm leading-5">
 			<div className="w-full h-full px-[10%] flex flex-col items-center gap-10 pt-16 pb-10">
 				<div className="flex flex-row items-center gap-6 w-full h-[160px]">
-					<Image src={data?.image ? "http://37.27.29.18:8003/images/" + data?.image : Profile} className='rounded-full object-cover' alt="avatar" width={160} height={160} />
+					<Image src={data?.image ? "http://37.27.29.18:8003/images/" + data?.image : Profile} alt='' className='rounded-full object-cover border' width={160} height={160} />
 					<div className="flex flex-col items-start gap-5 w-[436px] h-[132px]">
 						<div className="flex flex-row items-center justify-between w-full h-[40px]">
 							<h2 className="font-bold text-xl leading-7 text-gray-900">{data?.userName}</h2>
@@ -121,7 +121,7 @@ export default function ClientProfile({ children }) {
 					</div>
 				</div>
 
-				<div style={{ scrollbarWidth: "none" }} className="flex flex-row items-start gap-1 w-full h-[82px] overflow-x-auto overflow-y-hidden pb-2">
+				{["/profile", "/profile/posts", "/profile/saved"].some(item => item === pathname) && <div style={{ scrollbarWidth: "none" }} className="flex flex-row items-start gap-1 w-full h-[82px] overflow-x-auto overflow-y-hidden pb-2">
 					<div className="flex flex-col items-center gap-1 w-[90px] h-[82px] flex-shrink-0">
 						<div className="w-[66px] h-[66px] rounded-full bg-gray-100 flex items-center justify-center relative">
 							<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500">
@@ -134,21 +134,21 @@ export default function ClientProfile({ children }) {
 						</span>
 					</div>
 
-					{stories?.stories?.map((i, idx) => {
+					{stories && stories?.map((i, idx) => {
 						console.log(i)
 						return (
 							<div key={idx} className="flex flex-col items-center gap-1 w-[80px] h-[82px] flex-shrink-0">
-								<div className="relative w-[66px] h-[66px] rounded-full border-2 border-blue-200">
-									<Image src={`http://37.27.29.18:8003/images/${i.fileName}`} className='rounded-full object-cover' alt="avatar" fill />
+								<div className="relative w-[68px] h-[68px] rounded-full">
+									<Image src={i.userImage ? `http://37.27.29.18:8003/images/${i.userImage}` : Profile} width={66} height={66} className='rounded-full bg-white object-cover' alt="" />
 								</div>
 
 								<span className="w-[74px] h-4 text-xs truncate leading-4 text-center text-gray-900 lowercase tracking-tight">
-									{i?.userShortInfo?.userName}
+									{i?.userName}
 								</span>
 							</div>
 						)
 					})}
-				</div>
+				</div>}
 
 				<ProfileTabs />
 
