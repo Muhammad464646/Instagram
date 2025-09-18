@@ -5,8 +5,11 @@ import { create } from "zustand";
 export const useData = create((set, get) => ({
   data: [],
   isLoading: false,
+  isFetching: false,
   GetReels: async () => {
-    set({ isLoading: true });
+    const { isFetching } = get();
+    if (isFetching) return;
+    set({ isLoading: true, isFetching: true });
     try {
       const response = await axiosRequest.get("/Post/get-reels?PageSize=100");
       console.log("Response from /Post/get-reels:", response);
@@ -16,21 +19,28 @@ export const useData = create((set, get) => ({
     } catch (error) {
       console.error("Error in GetReels:", error);
       set({ isLoading: false });
+    } finally {
+      set({ isLoading: false, isFetching: false });
     }
   },
 
-  AddLike: async (id, isLiked) => {
+  AddLike: async (id) => {
     set((state) => ({
       data: state.data.map((reel) => {
-        reel.postId === id
-          ? {
-              ...reel,
-              postLike: !reel.postLike,
-              postLikeCount: isLiked ? postLikeCount++ : postLikeCount--,
-            }
-          : reel;
+        if (reel.postId === id) {
+          const liked = !reel.postLike;
+          return {
+            ...reel,
+            postLike: liked,
+            postLikeCount: liked
+              ? reel.postLikeCount + 1
+              : reel.postLikeCount - 1,
+          };
+        }
+        return reel;
       }),
     }));
+
     try {
       await axiosRequest.post(`/Post/like-post?postId=${id}`);
       set({ isLoading: false });
