@@ -103,4 +103,38 @@ export const useChatStore = create((set) => ({
       set({ error: err.message, loading: false });
     }
   },
+  deleteMessage: async (messageId) => {
+    set({ loading: true, error: null });
+    try {
+      let token = null;
+      if (typeof window !== "undefined") {
+        token = localStorage.getItem("access_token");
+      }
+
+      const res = await fetch(
+        `http://37.27.29.18:8003/Chat/delete-message?massageId=${messageId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            accept: "*/*",
+          },
+        }
+      );
+
+      if (!res.ok) throw new Error("Failed to delete message");
+
+      const result = await res.json();
+
+      set((state) => ({
+        chatById: state.chatById?.filter((msg) => msg.messageId !== messageId),
+        loading: false,
+      }));
+
+      return result.data;
+    } catch (err) {
+      set({ error: err.message, loading: false });
+      throw err;
+    }
+  },
 }));

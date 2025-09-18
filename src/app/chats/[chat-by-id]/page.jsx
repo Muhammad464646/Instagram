@@ -1,108 +1,88 @@
 "use client";
+import { useState, useEffect } from "react";
+import {
+  Smile,
+  Image as ImageIcon,
+  Send,
+  Mic,
+  Trash2,
+  EllipsisVertical,
+  ArrowLeft,
+} from "lucide-react";
+import { useRef } from "react";
 import InstaAudio from "@/components/pages/chats/audio";
-import { useChatStore } from "@/store/pages/chat/pages/chat-by-id/chatbyid";
-import { useEffect, useState } from "react";
-import { Smile, Image as ImageIcon, Send, Mic } from "lucide-react";
 import InstagramImage from "@/components/pages/chats/InstagramImage";
 import InstagramVideo from "@/components/pages/chats/InstagramVideo";
+import { useChatStore } from "@/store/pages/chat/pages/chat-by-id/chatbyid";
+import { Skeleton } from "@mui/material";
+import Link from "next/link";
+
+function isSingleEmoji(text) {
+  if (!text) return false;
+  const emojiRegex = /^\p{Extended_Pictographic}$/u;
+  return emojiRegex.test(text.trim());
+}
 
 export default function ChatById({ params }) {
   const {
     chatById,
     getChatById,
     sendMessage,
+    deleteMessage,
     loading,
     error,
     profile,
     getProfile,
   } = useChatStore();
 
-  // ✅ 1. Аввал ҳама useState-ҳоро эълон кунед
   const chatId = params["chat-by-id"];
+  const chatContainerRef = useRef(null);
   const [message, setMessage] = useState("");
-  const [file, setFile] = useState(null); // ⬅️ Инро аввал гузоред!
-
+  const [file, setFile] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
   const [mediaRecorder, setMediaRecorder] = useState(null);
-  const [audioChunks, setAudioChunks] = useState([]);
+  const [hoveredMessage, setHoveredMessage] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
-  // ✅ 2. Акнун функсияҳои сабти садо метавонанд setFile-ро истифода баранд
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
       const chunks = [];
-
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) chunks.push(event.data);
-      };
-
+      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       recorder.onstop = () => {
-        const audioBlob = new Blob(chunks, { type: "audio/webm" });
-        const audioFile = new File([audioBlob], "voice-message.webm", {
-          type: "audio/webm",
-        });
-        setFile(audioFile);
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        setFile(new File([blob], "voice-message.webm", { type: "audio/webm" }));
       };
-
       recorder.start();
       setMediaRecorder(recorder);
       setIsRecording(true);
     } catch (err) {
-      console.error("Error accessing microphone:", err);
       alert("Не удалось получить доступ к микрофону.");
     }
   };
-
   const stopRecording = () => {
     if (mediaRecorder && isRecording) {
       mediaRecorder.stop();
-      mediaRecorder.stream.getTracks().forEach((track) => track.stop());
+      mediaRecorder.stream.getTracks().forEach((t) => t.stop());
       setIsRecording(false);
     }
   };
-
-  const handleMicClick = () => {
-    if (isRecording) {
-      stopRecording();
-    } else {
-      startRecording();
-    }
-  };
+  const handleMicClick = () =>
+    isRecording ? stopRecording() : startRecording();
 
   function renderMessage(el) {
     const baseUrl = "http://37.27.29.18:8003/images/";
     const fileName = el.file || el.messageText;
     if (!fileName) return null;
-
     const lower = fileName.toLowerCase();
-
-    if (
-      lower.endsWith(".jpg") ||
-      lower.endsWith(".png") ||
-      lower.endsWith(".webp") ||
-      lower.endsWith(".svg")
-    ) {
+    if (/\.(jpg|png|webp|svg)$/i.test(lower))
       return <InstagramImage src={baseUrl + fileName} />;
-    }
-
-    if (lower.endsWith(".mp4")) {
+    if (/\.(mp4)$/i.test(lower))
       return <InstagramVideo src={baseUrl + fileName} />;
-    }
-
-    if (
-      lower.endsWith(".mp3") ||
-      lower.endsWith(".wav") ||
-      lower.endsWith(".webm")
-    ) {
+    if (/\.(mp3|wav|webm)$/i.test(lower))
       return <InstaAudio src={baseUrl + fileName} />;
-    }
-
-    return (
-      <p className="bg-gray-200 p-2 rounded-lg max-w-xs break-words">
-        {fileName}
-      </p>
-    );
+    return <span className="w-auto ">{fileName}</span>;
   }
 
   useEffect(() => {
@@ -111,102 +91,228 @@ export default function ChatById({ params }) {
       getProfile();
     }
   }, [chatId, getChatById, getProfile]);
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop =
+        chatContainerRef.current.scrollHeight;
+    }
+  }, [chatById]);
 
   const handleSend = async () => {
     if (!message && !file) return;
-
-    await sendMessage({
-      chatId,
-      messageText: message,
-      file,
-    });
-
+    await sendMessage({ chatId, messageText: message, file });
     setMessage("");
     setFile(null);
-    getChatById();
-    window.location.href = `/chats/${params["chat-by-id"]}`;
+    getChatById(chatId);
   };
 
-  if (loading) return <p>Loading chat...</p>;
+  const handleDelete = async (id) => {
+    await deleteMessage(id);
+    setModalOpen(false);
+    getChatById(chatId);
+  };
+
+  if (loading)
+    return (
+      <div>
+        <div className="flex items-center p-[8px]">
+          <div className="flex flex-col ">
+            <Skeleton variant="text" height={100} width={200} />
+          </div>
+        </div>
+        <div className="flex items-center p-[8px]">
+          <div className="flex flex-col ">
+            <Skeleton variant="text" height={100} width={200} />
+          </div>
+        </div>
+        <div className="flex items-center p-[8px]">
+          <div className="flex flex-col ">
+            <Skeleton variant="text" height={100} width={200} />
+          </div>
+        </div>
+        <div className="flex items-center p-[8px]">
+          <div className="flex flex-col ">
+            <Skeleton variant="text" height={100} width={200} />
+          </div>
+        </div>
+        <div className="flex items-center p-[8px]">
+          <div className="flex flex-col ">
+            <Skeleton variant="text" height={100} width={200} />
+          </div>
+        </div>
+        <div className="flex items-center p-[8px]">
+          <div className="flex flex-col ">
+            <Skeleton variant="text" height={100} width={200} />
+          </div>
+        </div>
+        <div className="flex items-center p-[8px]">
+          <div className="flex flex-col ">
+            <Skeleton variant="text" height={100} width={200} />
+          </div>
+        </div>
+        <div className="flex items-center p-[8px]">
+          <div className="flex flex-col ">
+            <Skeleton variant="text" height={100} width={200} />
+          </div>
+        </div>
+      </div>
+    );
   if (error) return <p>Error: {error}</p>;
 
   return (
-    <div className="w-full">
-      <h1>
-        {chatById
-          ? Array.from(
-              new Set(
-                chatById
-                  .map((msg) => msg.userName)
-                  .filter((name) => name !== profile?.userName)
-              )
-            ).join(", ")
-          : "Unknown"}
-      </h1>
+    <div className="w-full absolute md:relative h-screen flex flex-col bg-white">
+      <div className="flex items-center gap-3 px-4 py-3 border-b shadow-sm sticky top-0 bg-white z-20">
+        <Link href={`/chats`}>
+          <button className="md:hidden p-2 rounded-full hover:bg-gray-100 transition">
+            <ArrowLeft className="w-5 h-5 text-gray-700" />
+          </button>
+        </Link>
 
-      <div className="max-h-[85vh] overflow-y-auto">
-        {chatById ? (
-          <div>
+        {chatById &&
+        chatById.filter((el) => el.userName !== profile?.userName).at(0)
+          ?.userImage ? (
+          <img
+            src={`http://37.27.29.18:8003/images/${
+              chatById.filter((el) => el.userName !== profile?.userName).at(0)
+                ?.userImage
+            }`}
+            alt="Avatar"
+            className="w-12 h-12 rounded-full object-cover border border-gray-200"
+          />
+        ) : (
+          <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center text-white font-bold text-lg border border-gray-200">
             {chatById
-              ?.slice()
-              .reverse()
-              .map((el, i) => {
-                return (
-                  <div key={i}>
-                    <div className="flex items-end gap-[10px] space-y-2">
-                      <img
-                        src={`http://37.27.29.18:8003/images/${el.userImage}`}
-                        className="w-8 h-8 rounded-full object-cover"
-                        alt="Avatar"
-                      />
+              ? chatById
+                  .filter((el) => el.userName !== profile?.userName)
+                  .at(0)
+                  ?.userName?.[0]?.toUpperCase() || "?"
+              : "?"}
+          </div>
+        )}
 
+        <h1 className="font-semibold text-gray-800 text-lg truncate">
+          {chatById
+            ? chatById.filter((el) => el.userName !== profile?.userName).at(0)
+                ?.userName
+            : "Besohib"}
+        </h1>
+      </div>
+
+      <div
+        ref={chatContainerRef}
+        className="flex-1 overflow-y-auto px-4 py-3 bg-gray-50 space-y-4"
+      >
+        {chatById ? (
+          chatById
+            .slice()
+            .reverse()
+            .map((el, i) => {
+              const isMe = el.userName === profile?.userName;
+              const text = el.messageText || "";
+              const bubbleBase = isMe
+                ? "bg-blue-500 text-white rounded-br-sm"
+                : "bg-white text-gray-800 rounded-bl-sm border";
+              const bubbleExtra =
+                isSingleEmoji(text) || text.length === 1
+                  ? "min-w-[70px] min-h-[70px] flex items-center justify-center text-4xl"
+                  : "px-3 py-2 text-sm";
+
+              return (
+                <div
+                  key={i}
+                  className={`flex items-end gap-2 ${
+                    isMe ? "justify-end" : "justify-start"
+                  }`}
+                  onMouseEnter={() => setHoveredMessage(el.messageId)}
+                  onMouseLeave={() => setHoveredMessage(null)}
+                >
+                  {!isMe && (
+                    <img
+                      src={`http://37.27.29.18:8003/images/${el.userImage}`}
+                      className="w-7 h-7 rounded-full object-cover"
+                    />
+                  )}
+                  <div className="relative">
+                    <div
+                      className={`rounded-2xl shadow-sm ${bubbleBase} ${bubbleExtra}`}
+                    >
                       {renderMessage(el)}
 
-                      <span className="text-xs text-gray-400">
-                        {el.sendMassageDate
-                          ? (() => {
-                              const date = new Date(el.sendMassageDate);
-                              date.setHours(date.getHours() + 2);
-                              return date.toLocaleTimeString([], {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              });
-                            })()
-                          : ""}
-                      </span>
+                      {!isSingleEmoji(text) && text.length > 1 && (
+                        <span className="block text-[10px] text-gray-400 text-right mt-1">
+                          {el.sendMassageDate
+                            ? (() => {
+                                const date = new Date(el.sendMassageDate);
+                                date.setHours(date.getHours() + 2);
+                                return date.toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                });
+                              })()
+                            : ""}
+                        </span>
+                      )}
+
+                      {hoveredMessage === el.messageId && (
+                        <button
+                          onClick={() => setModalOpen(true)}
+                          className="absolute top-1 right-1 text-gray-400 hover:text-gray-700 transition"
+                        >
+                          <EllipsisVertical size={18} />
+                        </button>
+                      )}
                     </div>
+
+                    {modalOpen && hoveredMessage === el.messageId && (
+                      <div className="fixed inset-0 bg-opacity-40 flex items-center justify-center z-50">
+                        <div className="bg-white rounded-xl p-5 w-64 shadow-lg animate-scale-up">
+                          <h2 className="text-gray-800 font-semibold mb-4 text-center">
+                            Message Options
+                          </h2>
+                          <button
+                            onClick={() => handleDelete(el.messageId)}
+                            className="flex items-center gap-2 text-red-600 hover:bg-red-50 px-3 py-2 rounded w-full transition"
+                          >
+                            <Trash2 size={16} /> Delete
+                          </button>
+                          <button
+                            onClick={() => setModalOpen(false)}
+                            className="mt-3 px-3 py-2 w-full bg-gray-200 rounded hover:bg-gray-300 transition"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                );
-              })}
-          </div>
+                </div>
+              );
+            })
         ) : (
-          <p>No chat found</p>
+          <p className="text-center text-gray-500">No chat found</p>
         )}
       </div>
 
-      <div className="flex items-center border rounded-full px-3 py-3 shadow-sm bg-white w-full max-w-2xl">
+      <div className="flex items-center gap-2 border-t px-3 py-2 bg-white sticky bottom-0">
         <button className="text-gray-500 hover:text-gray-700">
           <Smile size={22} />
         </button>
-
         <input
           type="text"
-          placeholder="Write a message..."
+          placeholder="Message..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="flex-1 px-3 outline-none bg-transparent text-gray-700 placeholder-gray-400"
+          className="flex-1 px-3 py-2 bg-gray-100 rounded-full outline-none text-sm"
         />
-
         <input
           type="file"
           id="fileInput"
           className="hidden"
           onChange={(e) => setFile(e.target.files[0])}
         />
-
         <button
           onClick={handleMicClick}
-          className={`mr-2 cursor-pointer ${
+          className={`cursor-pointer ${
             isRecording
               ? "text-red-500 animate-pulse"
               : "text-gray-500 hover:text-gray-700"
@@ -214,17 +320,15 @@ export default function ChatById({ params }) {
         >
           <Mic size={22} />
         </button>
-
         <label
           htmlFor="fileInput"
           className="cursor-pointer text-gray-500 hover:text-gray-700"
         >
           <ImageIcon size={22} />
         </label>
-
         <button
           onClick={handleSend}
-          className="ml-2 text-blue-600 hover:text-blue-800"
+          className="text-blue-600 hover:text-blue-800"
         >
           <Send size={22} />
         </button>

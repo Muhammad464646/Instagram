@@ -35,7 +35,7 @@ export default function InstaAudio({ src }) {
       </button>
 
       <div className="flex-1">
-        <div className="w-full h-2 bg-gray-300 rounded-full overflow-hidden">
+        <div className="w-[200px] h-2 bg-gray-300 rounded-full overflow-hidden">
           <div
             className="h-full bg-pink-500 transition-all"
             style={{ width: `${progress}%` }}
