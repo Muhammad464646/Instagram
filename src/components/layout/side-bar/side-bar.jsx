@@ -24,6 +24,9 @@ import {
   setting,
   threads,
 } from '@/assets/icon/layout/svg'
+import Notification from '@/components/notification/Notification'
+import Language from '@/components/settings/lahguage'
+import DarkMode from '@/components/settings/darkmode'
 
 const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
   <Link
@@ -109,13 +112,7 @@ export default function SideBar({ children }) {
                 label={t('layout.message')}
                 isActive={isActive}
               />
-              <NavLink
-                href='/notification'
-                icon={like}
-                activeIcon={likeActive}
-                label={t('layout.notification')}
-                isActive={isActive}
-              />
+              <Notification isMin={false} />
 
               <button
                 className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer'
@@ -130,11 +127,10 @@ export default function SideBar({ children }) {
                 href='/profile'
                 icon={
                   <Image
-                    className={`${
-                      pathname === '/profile'
+                    className={`${pathname === '/profile'
                         ? 'border-2 border-black rounded-full'
                         : ''
-                    } h-10 w-10`}
+                      } h-10 w-10`}
                     src={Profile}
                     alt='Profile'
                   />
@@ -163,6 +159,8 @@ export default function SideBar({ children }) {
               >
                 <MenuItem onClick={handleClose}>Настройки</MenuItem>
                 <MenuItem onClick={handleClose}>Сохраненное</MenuItem>
+               <DarkMode/>
+                <Language/>
                 <MenuItem onClick={handleClose}>Сменить аккаунт</MenuItem>
                 <Divider />
                 <MenuItem onClick={handleClose}>Выйти</MenuItem>

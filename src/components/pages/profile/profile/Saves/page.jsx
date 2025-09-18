@@ -1,4 +1,21 @@
+"use client"
+import { useFav } from '@/store/pages/profile/profile/store-profile'
+import Image from 'next/image'
+import { useEffect } from 'react'
+import image78 from "@/components/pages/profile/profile/Saves/images/image 78.png"
 export default function SavedPage() {
+	const { favourite, getFav, getFavLoading } = useFav()
+
+	useEffect(() => {
+		getFav()
+	}, [])
+
+	if (getFavLoading) {
+		return (<div className='flex justify-center items-center w-full h-full py-32'>
+			<div className='animation-spin size-[100px] border-b-2 border-pink-500 rounded-full' />
+		</div>)
+	}
+
 	return (
 		<div className="flex flex-col items-center gap-5 w-full h-full">
 			<div className="flex justify-between items-center gap-2 w-full h-10">
@@ -7,8 +24,8 @@ export default function SavedPage() {
 					+ New collection
 				</button>
 			</div>
-			<div className="grid grid-cols-3 gap-3 w-full">
-				{[...Array(10)].map((_, idx) => (
+			{favourite?.length > 0 ? <div className="grid grid-cols-3 gap-3 w-full">
+				{favourite?.map((_, idx) => (
 					<div
 						key={idx}
 						className="w-full aspect-square rounded-lg bg-gray-200"
@@ -19,7 +36,13 @@ export default function SavedPage() {
 						}}
 					></div>
 				))}
-			</div>
+			</div> :
+				<div className='flex items-center py-32 w-full flex-col'>
+					<div className='relative w-[150px] h-[200px]'>
+						<Image src={image78} fill className='object-cover' alt='empty'></Image>
+					</div>
+					<p>Your favourites is empty</p>
+				</div>}
 
 		</div>
 	)
