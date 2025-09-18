@@ -28,7 +28,9 @@ import debounce from "lodash.debounce";
 import { useUserStore } from '@/hook/GetUser'
 import { SearchIcon } from 'lucide-react'
 import CloseIcon from "@mui/icons-material/Close";
-
+import Notification from '@/components/notification/Notification'
+import Language from '@/components/settings/lahguage'
+import DarkMode from '@/components/settings/darkmode'
 
 const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
   <Link
@@ -300,13 +302,7 @@ export default function SideBar({ children }) {
                 label={t('layout.message')}
                 isActive={isActive}
               />
-              <NavLink
-                href='/notification'
-                icon={like}
-                activeIcon={likeActive}
-                label={t('layout.notification')}
-                isActive={isActive}
-              />
+              <Notification isMin={false} />
 
               <button
                 className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer'
@@ -353,6 +349,8 @@ export default function SideBar({ children }) {
               >
                 <MenuItem onClick={handleClose}>Настройки</MenuItem>
                 <MenuItem onClick={handleClose}>Сохраненное</MenuItem>
+               <DarkMode/>
+                <Language/>
                 <MenuItem onClick={handleClose}>Сменить аккаунт</MenuItem>
                 <Divider />
                 <MenuItem onClick={handleClose}>Выйти</MenuItem>

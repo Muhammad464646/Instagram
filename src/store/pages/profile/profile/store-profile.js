@@ -3,8 +3,11 @@ import { create } from 'zustand'
 
 export const useProfiles = create(set => ({
 	data: null,
+	getMyProfileLoading: false,
+	getUserProfileLoading: false,
 
 	getMyProfile: async () => {
+		set({ getMyProfileLoading: true })
 		try {
 			const { data } = await axios.get(
 				'http://37.27.29.18:8003/UserProfile/get-my-profile',
@@ -16,10 +19,12 @@ export const useProfiles = create(set => ({
 			)
 			set({ data: data.data })
 		} finally {
+			set({ getMyProfileLoading: false })
 		}
 	},
 
 	getUserProfile: async id => {
+		set({ getUserProfileLoading: true })
 		try {
 			const { data } = await axios.get(
 				'http://37.27.29.18:8003/UserProfile/get-user-profile-by-id?id=' + id,
@@ -31,13 +36,18 @@ export const useProfiles = create(set => ({
 			)
 			set({ data: data.data })
 		} finally {
+			set({ getUserProfileLoading: false })
 		}
 	},
 }))
 
 export const usePosts = create(set => ({
 	data: null,
+	getMyPostsLoading: false,
+	getOtherPostsLoading: false,
+
 	get_my_Posts: async () => {
+		set({ getMyPostsLoading: true })
 		try {
 			const { data } = await axios.get(
 				'http://37.27.29.18:8003/Post/get-my-posts',
@@ -48,10 +58,13 @@ export const usePosts = create(set => ({
 				}
 			)
 			set({ data })
-		} catch (error) {}
+		} finally {
+			set({ getMyPostsLoading: false })
+		}
 	},
 
 	get_other_Posts: async id => {
+		set({ getOtherPostsLoading: true })
 		try {
 			const { data } = await axios.get(
 				'http://37.27.29.18:8003/Post/get-posts?UserId=' + id,
@@ -62,15 +75,22 @@ export const usePosts = create(set => ({
 				}
 			)
 			set({ data: data.data })
-		} catch (error) {}
+		} finally {
+			set({ getOtherPostsLoading: false })
+		}
 	},
 }))
 
 export const useMy_Profile = create(set => ({
 	subscribers: null,
 	subscribtions: null,
+	followUserLoading: false,
+	dontFollowUserLoading: false,
+	getSubscribtionsLoading: false,
+	getSubscribersLoading: false,
 
 	dontFollowUser: async id => {
+		set({ dontFollowUserLoading: true })
 		try {
 			await axios.delete(
 				'http://37.27.29.18:8003/FollowingRelationShip/delete-following-relation-ship?followingUserId=' +
@@ -81,10 +101,13 @@ export const useMy_Profile = create(set => ({
 					},
 				}
 			)
-		} catch {}
+		} finally {
+			set({ dontFollowUserLoading: false })
+		}
 	},
 
 	followUser: async id => {
+		set({ followUserLoading: true })
 		try {
 			await axios.post(
 				'http://37.27.29.18:8003/FollowingRelationShip/add-following-relation-ship?followingUserId=' +
@@ -106,10 +129,13 @@ export const useMy_Profile = create(set => ({
 				}
 			)
 			set({ subscribtions: data?.data })
-		} catch (error) {}
+		} finally {
+			set({ followUserLoading: false })
+		}
 	},
 
 	getSubscribtions: async id => {
+		set({ getSubscribtionsLoading: true })
 		try {
 			const { data } = await axios.get(
 				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
@@ -121,10 +147,13 @@ export const useMy_Profile = create(set => ({
 				}
 			)
 			set({ subscribtions: data?.data })
-		} catch (error) {}
+		} finally {
+			set({ getSubscribtionsLoading: false })
+		}
 	},
 
 	getSubscribers: async (pathname, id) => {
+		set({ getSubscribersLoading: true })
 		try {
 			const { data } = await axios.get(
 				`http://37.27.29.18:8003/FollowingRelationShip/get-subscribers?UserId=${
@@ -141,14 +170,20 @@ export const useMy_Profile = create(set => ({
 				}
 			)
 			set({ subscribers: data?.data })
-		} catch (error) {}
+		} finally {
+			set({ getSubscribersLoading: false })
+		}
 	},
 }))
 
 export const useGet_Storyes = create(set => ({
 	stories: null,
 	my_story: null,
+	getStoryesLoading: false,
+	getOtherStoryesLoading: false,
+
 	get_storyes: async () => {
+		set({ getStoryesLoading: true })
 		try {
 			const { data } = await axios.get(
 				'http://37.27.29.18:8003/Story/get-stories',
@@ -159,9 +194,12 @@ export const useGet_Storyes = create(set => ({
 				}
 			)
 			set({ stories: data })
-		} catch (error) {}
+		} finally {
+			set({ getStoryesLoading: false })
+		}
 	},
 	get_other_storyes: async id => {
+		set({ getOtherStoryesLoading: true })
 		try {
 			const { data } = await axios.get(
 				'http://37.27.29.18:8003/Story/get-user-stories/' + id,
@@ -172,6 +210,30 @@ export const useGet_Storyes = create(set => ({
 				}
 			)
 			set({ stories: data?.data })
-		} catch (error) {}
+		} finally {
+			set({ getOtherStoryesLoading: false })
+		}
+	},
+}))
+
+export const useFav = create(set => ({
+	favourite: null,
+	getFavLoading: false,
+
+	getFav: async () => {
+		set({ getFavLoading: true })
+		try {
+			const { data } = await axios.get(
+				'http://37.27.29.18:8003/UserProfile/get-post-favorites?PageSize=1000',
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ favourite: data.data })
+		} finally {
+			set({ getFavLoading: false })
+		}
 	},
 }))
