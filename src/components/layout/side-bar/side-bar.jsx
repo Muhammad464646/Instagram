@@ -31,6 +31,9 @@ import { useUserStore } from '@/hook/GetUser'
 import { SearchIcon } from 'lucide-react'
 import CloseIcon from "@mui/icons-material/Close";
 
+import Notification from '@/components/notification/Notification'
+import Language from '@/components/settings/lahguage'
+import DarkMode from '@/components/settings/darkmode'
 
 const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
   <Link
@@ -517,8 +520,8 @@ export default function SideBar({ children }) {
 
                       } h-10 w-10`}
                     className={`${pathname === '/profile'
-                      ? 'border-2 border-black rounded-full'
-                      : ''
+                        ? 'border-2 border-black rounded-full'
+                        : ''
                       } h-10 w-10`}
                     src={Profile}
                     alt='Profile'
