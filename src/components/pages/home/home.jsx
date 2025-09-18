@@ -19,6 +19,8 @@ const PostCardHomePage = ({ post }) => {
 		addComment,
 	} = usePostStore()
 
+
+	
 	const [isClient, setIsClient] = useState(false)
 	const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
 	const [descFull, setDescFull] = useState('')
