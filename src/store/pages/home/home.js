@@ -8,6 +8,8 @@ const usePostStore = create((set, get) => ({
 	loading: false,
 	error: null,
 	users: [],
+	stories:[],
+	
 
 	// 👇 Добавляем глобальное состояние — какой пост сейчас играет
 	currentlyPlayingPostId: null,
@@ -74,13 +76,26 @@ const usePostStore = create((set, get) => ({
 	fetchPosts: async () => {
 		set({ loading: true, error: null })
 		try {
-			const response = await axiosRequest.get(`/Post/get-posts`)
+			const response = await axiosRequest.get(	`/Post/get-posts`)
+		
 
 			// `/Post/get-posts?UserId=${
 			// 	JSON.parse(atob(localStorage.getItem('access_token')?.split('.')[1]))
 			// 		?.sid
 			// }`
 			set({ posts: response.data.data, loading: false })
+		} catch (err) {
+			set({ error: 'Ошибка загрузки постов', loading: false })
+		}
+	},
+		fetchStories: async () => {
+		set({ loading: true, error: null })
+		try {
+			const response = await axiosRequest.get(	`/Story/get-stories`)
+		
+const filtered = 	response.data.filter(el=>el.stories.length!=0)		
+			
+			set({ stories: filtered, loading: false })
 		} catch (err) {
 			set({ error: 'Ошибка загрузки постов', loading: false })
 		}
@@ -124,7 +139,9 @@ const usePostStore = create((set, get) => ({
 	const newComment = {
 		postCommentId: Date.now(), // или crypto.randomUUID()
 		userId: sid,
-		userName: 'Ismoil',
+		userName: JSON.parse(
+		atob(localStorage.getItem('access_token')?.split('.')[1])
+	)?.name,
 		userImage: 'bfc78865-5de7-449c-8f06-a030a721dc3b.png',
 		dateCommented: new Date().toISOString(), // текущая дата
 		comment: comment.comment,
@@ -135,7 +152,8 @@ const usePostStore = create((set, get) => ({
 			post.postId === comment.postId
 				? {
 						...post,
-						comments: [...(post.comments || []), newComment], // <-- Исправлено + защита
+						comments: [ newComment,...(post.comments || [])],
+						commentCount:post.commentCount=post.commentCount+1
 				  }
 				: post
 		),
@@ -153,7 +171,7 @@ const usePostStore = create((set, get) => ({
 	}
 },
 	followToUser: async (userId, isSubscriber) => {
-		set({ loading: true, error: null })
+		// set({ loading: true, error: null })
 
 		// Оптимистично меняем состояние сразу
 		set(state => ({
@@ -165,6 +183,7 @@ const usePostStore = create((set, get) => ({
 		try {
 			if (isSubscriber) {
 				// Если уже подписан → делаем DELETE (отписка)
+
 				await axiosRequest.delete(
 					`/FollowingRelationShip/delete-following-relation-ship?followingUserId=${userId}`
 				)
@@ -175,7 +194,7 @@ const usePostStore = create((set, get) => ({
 				)
 			}
 
-			set({ loading: false })
+			// set({ loading: false })
 			// await get().fetchPosts()
 			// await get().fetchUsers()
 		} catch (err) {

@@ -4,9 +4,10 @@
 import usePostStore from '@/store/pages/home/home'
 import { API_IMAGE } from '@/utils/config'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import ShareModal from './shareModal'
 import MoreMenuModal from './moreInfoButton'
+import ShareModal from './shareModal'
 
 const PostCardHomePage = ({ post }) => {
 	const videoRef = useRef(null)
@@ -19,15 +20,13 @@ const PostCardHomePage = ({ post }) => {
 		addComment,
 	} = usePostStore()
 
-
-	
 	const [isClient, setIsClient] = useState(false)
 	const [currentMediaIndex, setCurrentMediaIndex] = useState(0)
 	const [descFull, setDescFull] = useState('')
 	const [commentText, setCommentText] = useState('')
 	const [shareModalOpenClose, setShareModalOpenClose] = useState(false)
-	const [moreModalOpen, setMoreModalOpen] = useState(false);
-	function timeAgo(dateString="2025-08-20T13:39:40.836478Z") {
+	const [moreModalOpen, setMoreModalOpen] = useState(false)
+	function timeAgo(dateString = '2025-08-20T13:39:40.836478Z') {
 		// Убираем лишние микросекунды → только до 3 знаков
 		// dateString = dateString?.replace(/(\.\d{3})\d+Z$/, '$1Z')
 
@@ -57,15 +56,12 @@ const PostCardHomePage = ({ post }) => {
 	function textFull(text) {
 		setDescFull(text)
 	}
-	// ✅ isPlaying — вычисляемое состояние, а не локальное
 	const isPlaying = currentlyPlayingPostId === post.postId
 
-	// Устанавливаем isClient только после загрузки браузера
 	useEffect(() => {
 		setIsClient(true)
 	}, [])
 
-	// Авто-переключение слайдов
 	useEffect(() => {
 		if (post.images.length > 1) {
 			const interval = setInterval(() => {
@@ -105,13 +101,11 @@ const PostCardHomePage = ({ post }) => {
 			})
 		}
 	}
-const [isMutedVoice,setIsMutedVoice]=useState(false)
-	const handleMuted=()=>{
-		
+	const [isMutedVoice, setIsMutedVoice] = useState(false)
+	const handleMuted = () => {
 		const video = videoRef.current
-		video.muted=isMutedVoice
-				setIsMutedVoice(!isMutedVoice)
-
+		video.muted = isMutedVoice
+		setIsMutedVoice(!isMutedVoice)
 	}
 
 	const handleLikeClick = () => {
@@ -135,30 +129,40 @@ const [isMutedVoice,setIsMutedVoice]=useState(false)
 	const currentMedia = post.images[currentMediaIndex]
 	const isVideo = currentMedia?.endsWith('.mp4')
 
-	
 	return (
-		<div className='border-b border-gray-200 p-4 '>
-			{/* Country tag */}
+		<div className='border-b border-gray-200 p-4 max-sm:p-1'>
 			<div className='text-xs text-gray-500 mb-1'></div>
 			{shareModalOpenClose && <ShareModal />}
-			{moreModalOpen && <MoreMenuModal isOpen={moreModalOpen} onClose={() => setMoreModalOpen(false)} />}
-			{/* Header */}
-			<div className='flex items-center mb-3'>
-				<Image
-					src={`${API_IMAGE}/${post.userImage}`}
-					alt={post.userName}
-					width={40}
-					height={40}
-					className='rounded-full w-10 h-10 object-cover'
+			{moreModalOpen && (
+				<MoreMenuModal
+					isOpen={moreModalOpen}
+					onClose={() => setMoreModalOpen(false)}
 				/>
+			)}
+			<div className='flex items-center mb-3'>
+				<div className='w-11.5 h-11.5 bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 rounded-full flex justify-center items-center'>
+					<Image
+						src={`${API_IMAGE}/${post.userImage}`}
+						alt={post.userName}
+						width={40}
+						height={40}
+						className='rounded-full w-10 h-10 object-cover bg-amber-50 border'
+					/>
+				</div>
+
 				<div className='ml-3 flex-1'>
-					<p className='font-semibold text-sm'>{post.userName}</p>
+					<Link href={`/search/${post.userId}`}>
+						<p className='font-semibold text-sm'>{post.userName}</p>
+					</Link>
 					<p className='text-xs text-gray-500'>
 						{new Date(post.datePublished).toLocaleDateString('ru-RU')}{' '}
 						{post.country || 'Таджикистан'}
 					</p>
 				</div>
-				<button   onClick={() => setMoreModalOpen(true)} className='text-gray-400 hover:text-gray-600'>
+				<button
+					onClick={() => setMoreModalOpen(true)}
+					className='text-gray-400 hover:text-gray-600'
+				>
 					<svg
 						xmlns='http://www.w3.org/2000/svg'
 						fill='none'
@@ -176,7 +180,7 @@ const [isMutedVoice,setIsMutedVoice]=useState(false)
 				</button>
 			</div>
 
-			<div className='relative h-[600px] w-[530px] max-sm:w-[350px] aspect-video mb-3 bg-black rounded-lg border border-slate-300'>
+			<div className='relative h-[600px] w-[530px] max-sm:w-full aspect-video mb-3 bg-black rounded-lg border border-slate-300'>
 				{isVideo ? (
 					<video
 						ref={videoRef}
@@ -198,19 +202,24 @@ const [isMutedVoice,setIsMutedVoice]=useState(false)
 				)}
 
 				{/* Play/Pause Button */}
-				{
-					isVideo&&(
-						<button className='absolute inset-0 flex items-center justify-center bg-opacity-20 w-[30px] h-[30px] top-[93%] left-[10px] bg-slate-500 rounded-full opacity-0 group-hover:opacity-75' onClick={()=>handleMuted()}>
-							<img
-						src={isMutedVoice?'https://www.svgrepo.com/show/74628/speaker-sound-muted.svg':'https://images.icon-icons.com/2645/PNG/512/volume_up_icon_159763.png'}
-						alt='звук'
-					width={20}
-					height={20}
-					className='rounded-full w-5 h-5 object-cover invert'
-					/>
-						</button>
-					)
-				}
+				{isVideo && (
+					<button
+						className='absolute inset-0 flex items-center justify-center bg-opacity-20 w-[30px] h-[30px] top-[93%] left-[10px] bg-slate-500 rounded-full opacity-0 group-hover:opacity-75'
+						onClick={() => handleMuted()}
+					>
+						<img
+							src={
+								isMutedVoice
+									? 'https://www.svgrepo.com/show/74628/speaker-sound-muted.svg'
+									: 'https://images.icon-icons.com/2645/PNG/512/volume_up_icon_159763.png'
+							}
+							alt='звук'
+							width={20}
+							height={20}
+							className='rounded-full w-5 h-5 object-cover invert'
+						/>
+					</button>
+				)}
 				{isVideo && (
 					<button
 						onClick={handlePlayPause}
@@ -317,7 +326,10 @@ const [isMutedVoice,setIsMutedVoice]=useState(false)
 							/>
 						</svg>
 					</button>
-					<button onClick={() => setCommentOpenAll(!commentOpenAll)} className='text-gray-500 hover:text-blue-500 transition-colors'>
+					<button
+						onClick={() => setCommentOpenAll(!commentOpenAll)}
+						className='text-gray-500 hover:text-blue-500 transition-colors'
+					>
 						<svg
 							xmlns='http://www.w3.org/2000/svg'
 							fill='none'
@@ -447,9 +459,11 @@ const [isMutedVoice,setIsMutedVoice]=useState(false)
 				/>
 				<button
 					className='text-blue-500 font-semibold text-sm'
-					onClick={() =>
+					onClick={() => {
+						// setCommentOpenAll(true)
 						addComment({ comment: commentText, postId: post.postId })
-					}
+						setCommentText('')
+					}}
 				>
 					Отправить
 				</button>
