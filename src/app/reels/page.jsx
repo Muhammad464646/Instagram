@@ -15,7 +15,7 @@ import CloseIcon from "@mui/icons-material/Close";
 
 export default function Reals() {
   const { data, GetReels, AddLike } = useData((state) => state);
-
+  
   const [animating, setAnimating] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
 
