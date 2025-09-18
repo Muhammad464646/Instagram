@@ -2,7 +2,7 @@
 
 import { useData } from "@/store/pages/reels/reels";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Modal,
   Box,
@@ -15,16 +15,15 @@ import CloseIcon from "@mui/icons-material/Close";
 
 export default function Reals() {
   const { data, GetReels, AddLike } = useData((state) => state);
-
+  const [visibleCount, setVisibleCount] = useState(3);
   const [animating, setAnimating] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
 
   //FUNC FOR LIKES
-  // const [likedId, setLikedId] = useState();
-  // const [liked, setLiked] = useState(false);
   const handleClick = (id) => {
     setAnimating(true);
     AddLike(id);
+    setLocalData(newData);
     setTimeout(() => setAnimating(false), 300);
   };
 
@@ -34,24 +33,70 @@ export default function Reals() {
   const handleClose = () => setOpen(false);
 
   //SRCOLLING PARAMS
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const containerRef = useRef(null);
+
   const onScroll = () => {
-    const [loadedVideos, setLoadedVideos] = useState({});
-    const scrollTop = constainerRef.current.scrollTop;
+    if (!containerRef.current) return;
+    const scrollTop = containerRef.current.scrollTop;
     const height = containerRef.current.clientHeight;
-    const newIndex = Math.round(scrollTop / height);
+    const newIndex = Math.floor(scrollTop / height);
     if (newIndex !== currentIndex) {
       setCurrentIndex(newIndex);
     }
+    if (newIndex + 2 >= visibleCount && visibleCount < data.length) {
+      setVisibleCount((prev) => Math.min(prev + 2, data.length));
+    }
   };
 
-  useEffect(() => {});
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target;
+          if (entry.isIntersecting) {
+            video.play().catch(() => {});
+            video.muted = false;
+          } else {
+            video.pause();
+            video.muted = true;
+          }
+        });
+      },
+      { threshold: 0.75 }
+    );
+
+    const videos = containerRef.current.querySelectorAll("video");
+    videos.forEach((video) => observer.observe(video));
+
+    return () => {
+      videos.forEach((video) => observer.unobserve(video));
+    };
+  }, [data]);
 
   useEffect(() => {
     GetReels();
-  }, [GetReels]);
+  }, []);
+
   return (
     <section className="bg-[rgb(255,255,255)] w-[100%] h-[100vh] flex justify-center">
-      <div className="mainSection w-[590px] h-[100%] overflow-scroll items-center gap-[20px] flex flex-col">
+      <div
+        ref={containerRef}
+        onScroll={onScroll}
+        className="
+    mainSection
+    w-[590px] 
+    h-full
+    overflow-y-scroll
+    flex flex-col
+    snap-y snap-mandatory   
+    scroll-smooth           
+    gap-[20px]
+    py-[50px]
+  "
+      >
         {data?.map((user) => {
           console.log(user);
           return (
@@ -59,7 +104,10 @@ export default function Reals() {
               {/* <h1 key={user.images} className="text-white text-[20px]">
                 {user.userName}
               </h1> */}
-              <div className="min-h-[696px] w-[490px] flex  gap-[30px] items-center">
+              <div
+                key={user.postId}
+                className="min-h-[90vh] md:min-h-[696px] md:w-[490px] flex gap-[30px] items-center snap-center "
+              >
                 <div className="MainReelsDiv  relative h-full w-[80%] bg-[#d3d3d3] flex items-center justify-center overflow-hidden rounded-lg  shadow-[#464646]">
                   <div className="absolute -inset-10 bg-gradient-to-b from-[#a7a7a7] via-[#ffffff] to-[#8b8b8b] blur-xl "></div>
                   <video
@@ -83,7 +131,7 @@ export default function Reals() {
                         />
                       </div>
                       <div className="flex flex-col">
-                        <h1 className="text-white font-semibold">
+                        <h1 className="text-white  font-[600]">
                           {user.userName}
                         </h1>
 
@@ -113,8 +161,8 @@ export default function Reals() {
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 48 48"
-                          fill={user.postLike == false ? "#ff2929" : "none"}
-                          stroke={user.postLike == false ? "#ff2929" : "black"}
+                          fill={user.postLike ? "#ff2929" : "none"}
+                          stroke={user.postLike ? "#ff2929" : "black"}
                           strokeWidth={3}
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -240,7 +288,7 @@ export default function Reals() {
                     </svg>
                   </button>
                   {/* MUSIC_BTN */}
-                  <div className="w-[30px] rounded-[5px] border h-[30px] bg-amber-300 flex items-center justify-center overflow-hidden">
+                  <div className="w-[30px] rounded-[5px] border h-[30px] flex items-center justify-center overflow-hidden">
                     <Image
                       width={120}
                       height={120}
