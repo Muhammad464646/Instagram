@@ -21,7 +21,7 @@ const UserRecommendations = () => {
 	}, [getAllUser])
 
 	return (
-		<div className='border-b border-gray-200 p-4 mt-[30px]'>
+		<div className='border-b border-gray-200 p-4 max-sm:p-0 mt-[30px]'>
 			{/* Header */}
 			<div className='flex items-center justify-between mb-4'>
 				<h3 className='font-semibold text-xl'>Рекомендации для вас</h3>
