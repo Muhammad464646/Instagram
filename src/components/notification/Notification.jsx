@@ -19,7 +19,7 @@ const Notification = ({ isMin = false }) => {
   );
 
   return (
-    <div>
+    <div className="z-50">
       <NavLink label={t("layout.notification")} />
       <SimpleNotificationsDrawer
         open={rightDrawerOpen}
