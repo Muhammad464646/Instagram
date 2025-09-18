@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import ReactDOM from "react-dom";
 import {
   Box,
   Typography,
@@ -12,9 +13,34 @@ import {
   IconButton,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { useSubscribers } from "@/store/pages/notification/notification";
 
 const SimpleNotificationsDrawer = ({ open, onClose }) => {
-  if (!open) return null; 
+  const { data, getSubscribers } = useSubscribers();
+
+  const [isMounted, setIsMounted] = useState(open);
+  const [isVisible, setIsVisible] = useState(open);
+
+  useEffect(() => {
+    if (open) {
+      setIsMounted(true);
+      setTimeout(() => setIsVisible(true), 20);
+    } else {
+      setIsVisible(false);
+      const timeout = setTimeout(() => setIsMounted(false), 700);
+      return () => clearTimeout(timeout);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      getSubscribers();
+    }
+  }, [open, getSubscribers]);
+  
+//  console.log(getSubscribers);
+ 
+  if (!isMounted) return null;
 
   const notifications = {
     today: [
@@ -102,19 +128,22 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
     </Box>
   );
 
-  return (
+  const drawer = (
     <Box
       sx={{
         position: "fixed",
         top: 0,
-        left: { xs: 0, sm: 280 }, 
+        left: { xs: 0, sm: 320 },
         width: { xs: "100%", sm: 400 },
         height: "100vh",
         backgroundColor: "#fff",
         borderRight: "1px solid #dbdbdb",
+        borderLeft: "1px solid #dbdbdb",
         display: "flex",
         flexDirection: "column",
-        zIndex: 1200,
+        zIndex: 9999,
+        transform: isVisible ? "translateX(0)" : "translateX(-100%)",
+        transition: "transform 0.3s ease-in-out",
       }}
     >
       <Box
@@ -140,7 +169,6 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
         </IconButton>
       </Box>
 
-      {/* Секции */}
       <Box sx={{ flexGrow: 1, overflowY: "auto" }}>
         {renderSection("Сегодня", notifications.today)}
         {renderSection("Вчера", notifications.yesterday)}
@@ -148,6 +176,10 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
       </Box>
     </Box>
   );
+
+  return typeof window !== "undefined"
+    ? ReactDOM.createPortal(drawer, document.body)
+    : null;
 };
 
 export default SimpleNotificationsDrawer;
