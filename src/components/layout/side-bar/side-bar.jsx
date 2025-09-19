@@ -28,6 +28,7 @@ import debounce from "lodash.debounce";
 import { useUserStore } from '@/hook/GetUser'
 import { SearchIcon } from 'lucide-react'
 import CloseIcon from "@mui/icons-material/Close";
+
 import Notification from '@/components/notification/Notification'
 import Language from '@/components/settings/lahguage'
 import DarkMode from '@/components/settings/darkmode'
@@ -320,6 +321,10 @@ export default function SideBar({ children }) {
                     className={`${pathname === '/profile'
                       ? 'border-2 border-black rounded-full'
                       : ''
+                      } h-10 w-10`}
+                    className={`${pathname === '/profile'
+                        ? 'border-2 border-black rounded-full'
+                        : ''
                       } h-10 w-10`}
                     src={Profile}
                     alt='Profile'
