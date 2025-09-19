@@ -1,24 +1,26 @@
 // app/page.jsx
 "use client";
 
-import PostCardHomePage from "@/components/pages/home/home";
-import UserRecommendations from "@/components/pages/home/sideUsers";
-import StoriesViewer from "@/components/pages/home/storiesView";
-import UserStoriesSlider from "@/components/pages/home/storyHeaderAll";
-import usePostStore from "@/store/pages/home/home";
-import { useEffect, useState } from "react";
+import PostCardHomePage from '@/components/pages/home/home'
+import InstagramHeader from '@/components/pages/home/instagramAddLikeIcon'
+import UserRecommendations from '@/components/pages/home/sideUsers'
+import StoriesViewer from '@/components/pages/home/storiesView'
+import UserStoriesSlider from '@/components/pages/home/storyHeaderAll'
+import usePostStore from '@/store/pages/home/home'
+import { useEffect, useState } from 'react'
 
 export default function Home() {
-  const { posts, fetchPosts, loading, stories, fetchStories } = usePostStore();
-  const [closeShowStories, setCloseShowStories] = useState(false);
-  const [storiesId, setStoriesId] = useState(null);
-  function setToId(id) {
-    setStoriesId(id);
-  }
-  useEffect(() => {
-    fetchPosts();
-    fetchStories();
-  }, []);
+	const { posts, fetchPosts, loading, stories, fetchStories } = usePostStore()
+	const [closeShowStories, setCloseShowStories] = useState(false)
+	const [storiesId, setStoriesId] = useState(null)
+	function setToId(id) {
+		setStoriesId(id)
+	}
+	useEffect(() => {
+		fetchPosts()
+		fetchStories()
+		
+	}, [])
 
   if (loading)
     return (
@@ -77,17 +79,21 @@ export default function Home() {
       </div>
     );
 
-  return (
-    <>
-      <div className="flex flex-wrap-reverse">
-        <div className="max-w-[550px] max-sm:w-full mx-auto my-4 group">
-          {closeShowStories && (
-            <StoriesViewer
-              data={stories}
-              onClose={() => setCloseShowStories(false)}
-              id={storiesId}
-            />
-          )}
+	return (
+		<>
+			<div className='flex flex-wrap-reverse'>
+				
+					
+				
+				<div className='max-w-[550px] max-sm:w-full mx-auto my-4 group'>
+					{closeShowStories && (
+						<StoriesViewer
+							data={stories}
+							onClose={() => setCloseShowStories(false)}
+							id={storiesId}
+						/>
+					)}
+					<InstagramHeader/>
 
           <UserStoriesSlider
             users={stories}

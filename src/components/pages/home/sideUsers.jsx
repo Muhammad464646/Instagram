@@ -3,21 +3,21 @@
 
 import usePostStore from '@/store/pages/home/home'
 import { API_IMAGE } from '@/utils/config'
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 const UserRecommendations = () => {
 	const { users, fetchUsers, followToUser } = usePostStore()
 	const [isFetching, setIsFetching] = useState(false)
-	const filteredUsers = users.filter(el => el.avatar != '')
+	const filteredUsers = users.filter(el => el.avatar != '' && el.avatar!=null)
 	const [getAllUser, setGetAllUser] = useState(15)
 	// Загружаем пользователей при монтировании
-	useEffect(() => {
+	useEffect(() => {	
 		setIsFetching(true)
 		fetchUsers(getAllUser).finally(() => setIsFetching(false))
 		const sid = JSON.parse(
 			atob(localStorage.getItem('access_token')?.split('.')[1])
 		)?.sid
-		
 	}, [getAllUser])
 
 	return (
@@ -59,19 +59,23 @@ const UserRecommendations = () => {
 								className='w-10 h-10 rounded-full object-cover'
 							/>
 							<div className='flex-1'>
-								<p className='font-semibold text-sm'>{user.userName}</p>
+								<Link href={`/profile/${user.id}`}>
+									<p className='font-semibold text-sm'>{user.userName}</p>
+								</Link>
 								<p className='text-xs text-gray-500'>
 									Подписаны {user.fullName.split(' ').slice(0, 2).join(' ')} и
 									ещё...
 								</p>
 							</div>
 							<button
-								onClick={() => followToUser(user.id,user.isSubscriber)}
+								onClick={() => followToUser(user.id, user.isSubscriber)}
 								className={`text-[17px] transition-colors ${
-  user.isSubscriber ? 'text-gray-400 ' : 'text-blue-500 hover:text-blue-600'
-}`}
+									user.isSubscriber
+										? 'text-gray-400 '
+										: 'text-blue-500 hover:text-blue-600'
+								}`}
 							>
-								 {user.isSubscriber?"Подписан":"Подписаться"}
+								{user.isSubscriber ? 'Подписан' : 'Подписаться'}
 							</button>
 						</div>
 					))}
