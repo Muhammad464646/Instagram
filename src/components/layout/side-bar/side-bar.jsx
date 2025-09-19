@@ -177,7 +177,7 @@ export default function SideBar({ children }) {
       </article>
       {gethystory.map((el) => (
         <Link
-          href={`/profile/${el.id}`}
+          href={`/profile/${el.users.id}`}
           key={el.id}
           className="p-2 hover:bg-gray-100 cursor-pointer flex  justify-between items-center"
         >
