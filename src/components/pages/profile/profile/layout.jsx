@@ -14,8 +14,9 @@ import { Tooltip } from '@mui/material'
 function ProfileTabs() {
 	const pathname = usePathname()
 	const isActive = (path) => pathname === path
+	const check = () => { return pathname === "/profile/posts" || pathname === "/profile" || pathname === "/profile/saved" }
 	return (
-		<>{["/profile/posts", "/profile", "/profile/saved"].some((item) => item === pathname) && <div className="flex flex-row justify-center items-start gap-5 w-full h-12 border-t border-gray-200">
+		<>{check() && <div className="flex flex-row justify-center items-start gap-5 w-full h-12 border-t border-gray-200">
 			{[
 				{
 					label: 'Posts',
@@ -54,9 +55,12 @@ export default function ClientProfile({ children }) {
 	const pathname = usePathname()
 	const { "profile-by-id": id } = useParams()
 	const [open, setOpen] = useState(false)
+	const check = () => { return pathname === "/profile/posts" || pathname === "/profile" || pathname === "/profile/saved" }
+
 	useEffect(() => {
 		GetSubscribers(pathname, id)
-		if (pathname === "/profile/posts" || pathname === "/profile" || pathname === "/profile/saved") {
+		const ch = check()
+		if (ch) {
 			getMyProfile()
 			get_storyes()
 		}
@@ -80,7 +84,7 @@ export default function ClientProfile({ children }) {
 					<div className="flex flex-col items-start gap-5 w-[436px] h-[132px]">
 						<div className="flex flex-row items-center justify-between w-full h-[40px]">
 							<h2 className="font-bold text-xl leading-7 text-gray-900">{data?.userName}</h2>
-							<div className="flex items-center gap-2">
+							{check() ? <div className="flex items-center gap-2">
 								<button className="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-900 font-medium text-sm leading-5">
 									Edit profile
 								</button>
@@ -101,7 +105,7 @@ export default function ClientProfile({ children }) {
 										<Menu />
 									</Tooltip>
 								</button>
-							</div>
+							</div> : <button className='text-blue-500 text-2lg bg-blue-50 p-3 rounded-lg hover:bg-blue-100'>+ Подписаться</button>}
 						</div>
 
 						<div className="flex flex-row items-start gap-5 w-[269px] h-5">
@@ -121,7 +125,7 @@ export default function ClientProfile({ children }) {
 					</div>
 				</div>
 
-				{["/profile", "/profile/posts", "/profile/saved"].some(item => item === pathname) && <div style={{ scrollbarWidth: "none" }} className="flex flex-row items-start gap-1 w-full h-[82px] overflow-x-auto overflow-y-hidden pb-2">
+				{check() && <div style={{ scrollbarWidth: "none" }} className="flex flex-row items-start gap-1 w-full h-[82px] overflow-x-auto overflow-y-hidden pb-2">
 					<div className="flex flex-col items-center gap-1 w-[90px] h-[82px] flex-shrink-0">
 						<div className="w-[66px] h-[66px] rounded-full bg-gray-100 flex items-center justify-center relative">
 							<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500">
