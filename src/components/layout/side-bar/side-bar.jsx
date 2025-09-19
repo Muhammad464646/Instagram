@@ -352,7 +352,9 @@ export default function SideBar({ children }) {
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
                 transformOrigin={{ vertical: 'top', horizontal: 'center' }}
               >
+                <Link href='/setting'>
                 <MenuItem onClick={handleClose}>Настройки</MenuItem>
+                </Link>
                 <MenuItem onClick={handleClose}>Сохраненное</MenuItem>
                <DarkMode/>
                 <Language/>

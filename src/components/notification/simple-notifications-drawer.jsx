@@ -1,7 +1,7 @@
-"use client";
+"use client"
 
-import React, { useEffect, useState } from "react";
-import ReactDOM from "react-dom";
+import React, { useEffect, useState } from "react"
+import ReactDOM from "react-dom"
 import {
   Box,
   Typography,
@@ -11,73 +11,32 @@ import {
   ListItemText,
   Avatar,
   IconButton,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import { useSubscribers } from "@/store/pages/notification/notification";
+  CircularProgress,
+} from "@mui/material"
+import CloseIcon from "@mui/icons-material/Close"
+import { useSubscribers } from "@/store/pages/notification/notification"
+import Link from "next/link"
 
 const SimpleNotificationsDrawer = ({ open, onClose }) => {
-  const { data, getSubscribers } = useSubscribers();
+  const { data, loading, error, getSubscribers, followToUser } = useSubscribers()
+  console.log(data);
 
-  const [isMounted, setIsMounted] = useState(open);
-  const [isVisible, setIsVisible] = useState(open);
+  const [isMounted, setIsMounted] = useState(open)
+  const [isVisible, setIsVisible] = useState(open)
 
   useEffect(() => {
     if (open) {
-      setIsMounted(true);
-      setTimeout(() => setIsVisible(true), 20);
+      setIsMounted(true)
+      setTimeout(() => setIsVisible(true), 20)
+      getSubscribers()
     } else {
-      setIsVisible(false);
-      const timeout = setTimeout(() => setIsMounted(false), 700);
-      return () => clearTimeout(timeout);
+      setIsVisible(false)
+      const timeout = setTimeout(() => setIsMounted(false), 300)
+      return () => clearTimeout(timeout)
     }
-  }, [open]);
+  }, [open])
 
-  useEffect(() => {
-    if (open) {
-      getSubscribers();
-    }
-  }, [open, getSubscribers]);
-  
-//  console.log(getSubscribers);
- 
-  if (!isMounted) return null;
-
-  const notifications = {
-    today: [
-      {
-        id: 1,
-        user: "firrddavs",
-        avatar: "/diverse-user-avatars.png",
-        message: "и другие поставили «Нравится» вашей истории.",
-        time: "6 ч.",
-      },
-    ],
-    yesterday: [
-      {
-        id: 2,
-        user: "sayodakmm",
-        avatar: "/diverse-woman-avatar.png",
-        message: "подписался(-ась) на вас.",
-        time: "1 дн.",
-      },
-      {
-        id: 3,
-        user: "umedak7",
-        avatar: "/man-avatar.png",
-        message: "подписался(-ась) на вас.",
-        time: "1 дн.",
-      },
-    ],
-    thisWeek: [
-      {
-        id: 4,
-        user: "mqqweez1",
-        avatar: "/diverse-girl-avatar.png",
-        message: "и ещё 221 поставили «Нравится» вашему комментарию.",
-        time: "3 дн.",
-      },
-    ],
-  };
+  if (!isMounted) return null
 
   const renderSection = (title, items) => (
     <Box key={title} sx={{ mb: 2 }}>
@@ -93,40 +52,66 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
       >
         {title}
       </Typography>
+
       <List disablePadding>
-        {items.map(({ id, user, avatar, message, time }) => (
+        {items.map(({ id, userShortInfo }) => (
+
           <ListItem
             key={id}
             sx={{
               px: 2,
               py: 1,
-              alignItems: "flex-start",
+              alignItems: "center",
               cursor: "pointer",
               "&:hover": { backgroundColor: "#fafafa" },
             }}
+            secondaryAction={
+              <button
+                onClick={() =>
+                  followToUser(userShortInfo.userId, userShortInfo.isSubscriber)
+                }
+                className={`px-4 py-[4px] rounded-[8px] font-semibold text-[13px] transition-all active:scale-95 ${userShortInfo.isSubscriber
+                  ? "bg-white border border-[#dbdbdb] text-[#262626] hover:bg-[#fafafa]"
+                  : "bg-[#0095f6] text-white hover:bg-[#1877f2]"
+                  }`}
+              >
+                {userShortInfo.isSubscriber ? "Подписан" : "Подписаться"}
+              </button>
+            }
           >
-            <ListItemAvatar>
-              <Avatar src={avatar} alt={user} sx={{ width: 44, height: 44 }} />
-            </ListItemAvatar>
-            <ListItemText
-              primary={
-                <Typography
-                  sx={{ fontSize: "14px", color: "#262626", lineHeight: 1.4 }}
-                >
-                  <b>{user}</b> {message}
-                </Typography>
-              }
-              secondary={
-                <Typography sx={{ fontSize: "12px", color: "#8e8e8e", mt: 0.5 }}>
-                  {time}
-                </Typography>
-              }
-            />
+            <Link href={`/profile/${userShortInfo.userId}`}>
+              <ListItemAvatar>
+                <Avatar
+                  src={"http://37.27.29.18:8003/images/" + userShortInfo.userPhoto || "/default-avatar.png"}
+                  alt={userShortInfo.userName}
+                  sx={{ width: 44, height: 44 }}
+                  onClick={onClose} // <- добавляем здесь
+                />
+              </ListItemAvatar>
+            </Link>
+            <Link href={`/profile/${userShortInfo.userId}`}>
+              <ListItemText
+                primary={
+                  <Typography
+                    sx={{ fontSize: "14px", color: "#262626", lineHeight: 1.4 }}
+                    onClick={onClose} // <- и здесь
+                  >
+                    <b className="truncate w-[10%]">{userShortInfo.userName}</b> подписался(-ась) на вас
+                  </Typography>
+                }
+                secondary={
+                  <Typography sx={{ fontSize: "12px", color: "#8e8e8e", mt: 0.5 }} onClick={onClose}>
+                    недавно
+                  </Typography>
+                }
+              />
+            </Link>
+
           </ListItem>
         ))}
       </List>
     </Box>
-  );
+  )
 
   const drawer = (
     <Box
@@ -169,17 +154,33 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
         </IconButton>
       </Box>
 
-      <Box sx={{ flexGrow: 1, overflowY: "auto" }}>
-        {renderSection("Сегодня", notifications.today)}
-        {renderSection("Вчера", notifications.yesterday)}
-        {renderSection("На этой неделе", notifications.thisWeek)}
+      <Box sx={{ flexGrow: 1, overflowY: "auto", p: 2 }}>
+        {loading && (
+          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+            <CircularProgress size={28} />
+          </Box>
+        )}
+
+        {error && (
+          <Typography sx={{ color: "red", textAlign: "center", mt: 2 }}>
+            {error}
+          </Typography>
+        )}
+
+        {!loading && !error && data.length > 0 && renderSection("Сегодня", data)}
+
+        {!loading && !error && data.length === 0 && (
+          <Typography sx={{ color: "#8e8e8e", textAlign: "center", mt: 4 }}>
+            Пока уведомлений нет
+          </Typography>
+        )}
       </Box>
     </Box>
-  );
+  )
 
   return typeof window !== "undefined"
     ? ReactDOM.createPortal(drawer, document.body)
-    : null;
-};
+    : null
+}
 
-export default SimpleNotificationsDrawer;
+export default SimpleNotificationsDrawer
