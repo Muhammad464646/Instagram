@@ -1,6 +1,8 @@
 import { API_IMAGE } from '@/utils/config'
+import Image from 'next/image'
 import { useState, useEffect } from 'react'
-
+import imageAddHistory from '../../../assets/img/pages/home/7898c04c-98ab-4907-abed-ddecea2a6a31_removalai_preview.png'
+import AvatarUploader from './addHistoryComponent'
 const UserStoriesSlider = ({ users, onOpen, giveId }) => {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [itemsPerPage, setItemsPerPage] = useState(6)
@@ -52,6 +54,28 @@ const UserStoriesSlider = ({ users, onOpen, giveId }) => {
             transform: `translateX(-${(currentIndex * 100) / itemsPerPage}%)`,
           }}
         >
+           {/* <div
+              
+              onClick={() => {
+                onOpen()
+               
+              }}
+              className="flex flex-col items-center text-center min-w-[60px] max-w-[60px] cursor-pointer"
+            >
+              <div className="relative w-[60px] h-[60px] rounded-full p-[2px] bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 shadow-md flex justify-center items-center">
+                {true ? (
+                <p className='text-white font-bold text-[40px]'>+</p>
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-blue-500 text-white font-bold text-lg rounded-full">
+                    
+                  </div>
+                )}
+
+              
+              </div>
+              
+            </div> */}
+            <AvatarUploader/>
           {users.map((user) => (
             <div
               key={user.userId}
@@ -74,11 +98,7 @@ const UserStoriesSlider = ({ users, onOpen, giveId }) => {
                   </div>
                 )}
 
-                {user.stories.length > 0 && (
-                  <div className="absolute -top-1.5 -right-1.5 bg-pink-600 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full shadow">
-                    {user.stories.length}
-                  </div>
-                )}
+              
               </div>
               <p className="mt-2 text-xs text-gray-700 truncate w-full">
                 {user.userName}

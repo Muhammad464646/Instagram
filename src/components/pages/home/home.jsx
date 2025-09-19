@@ -52,6 +52,7 @@ const PostCardHomePage = ({ post }) => {
 					: post.content
 			)
 		}
+		localStorage.setItem('postId',post.postId)
 	}, [post])
 	function textFull(text) {
 		setDescFull(text)
@@ -151,7 +152,7 @@ const PostCardHomePage = ({ post }) => {
 				</div>
 
 				<div className='ml-3 flex-1'>
-					<Link href={`/search/${post.userId}`}>
+					<Link href={`/profile/${post.userId}`}>
 						<p className='font-semibold text-sm'>{post.userName}</p>
 					</Link>
 					<p className='text-xs text-gray-500'>
