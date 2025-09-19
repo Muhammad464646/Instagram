@@ -2,6 +2,7 @@
 'use client'
 
 import PostCardHomePage from '@/components/pages/home/home'
+import InstagramHeader from '@/components/pages/home/instagramAddLikeIcon'
 import UserRecommendations from '@/components/pages/home/sideUsers'
 import StoriesViewer from '@/components/pages/home/storiesView'
 import UserStoriesSlider from '@/components/pages/home/storyHeaderAll'
@@ -21,6 +22,7 @@ export default function Home() {
 	useEffect(() => {
 		fetchPosts()
 		fetchStories()
+		
 	}, [])
 
 	if (loading)
@@ -83,6 +85,9 @@ export default function Home() {
 	return (
 		<>
 			<div className='flex flex-wrap-reverse'>
+				
+					
+				
 				<div className='max-w-[550px] max-sm:w-full mx-auto my-4 group'>
 					{closeShowStories && (
 						<StoriesViewer
@@ -91,6 +96,7 @@ export default function Home() {
 							id={storiesId}
 						/>
 					)}
+					<InstagramHeader/>
 
 					<UserStoriesSlider
 						users={stories}

@@ -3,21 +3,13 @@
 import { useData } from "@/store/pages/reels/reels";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import {
-  Modal,
-  Box,
-  Typography,
-  IconButton,
-  TextField,
-  Button,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 
 export default function Reals() {
   const { data, GetReels, AddLike } = useData((state) => state);
   const [visibleCount, setVisibleCount] = useState(3);
   const [animating, setAnimating] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
+  const videoRefs = useRef([]);
 
   //FUNC FOR LIKES
   const handleClick = (id) => {
@@ -26,11 +18,6 @@ export default function Reals() {
     setLocalData(newData);
     setTimeout(() => setAnimating(false), 300);
   };
-
-  //FUNC FOR COMMENT
-  const [open, setOpen] = useState(false);
-  const handleOpen = () => setOpen(true);
-  const handleClose = () => setOpen(false);
 
   //SRCOLLING PARAMS
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -49,6 +36,16 @@ export default function Reals() {
     }
   };
 
+  const [muted, setMuted] = useState(true);
+
+  const toggleMuteAll = () => {
+    setMuted((prev) => !prev);
+    const videos = containerRef.current.querySelectorAll("video");
+    videos.forEach((video) => {
+      video.muted = !muted;
+    });
+  };
+
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -58,7 +55,8 @@ export default function Reals() {
           const video = entry.target;
           if (entry.isIntersecting) {
             video.play().catch(() => {});
-            video.muted = false;
+
+            video.muted = muted;
           } else {
             video.pause();
             video.muted = true;
@@ -74,7 +72,37 @@ export default function Reals() {
     return () => {
       videos.forEach((video) => observer.unobserve(video));
     };
-  }, [data]);
+  }, [data, muted]);
+
+  //PLAYING AND PAUSE PARAMS
+
+  const [isPlaying, setIsPlaying] = useState({});
+  const [showPlayIcon, setShowPlayIcon] = useState({});
+
+  const togglePlay = (index) => {
+    const video = videoRefs.current[index];
+    if (!video) return;
+
+    if (video.paused) {
+      video.play().catch(() => {});
+      setShowPlayIcon((prev) => ({ ...prev, [index]: true }));
+      setIsPlaying((prev) => ({ ...prev, [index]: true }));
+
+      setTimeout(() => {
+        setShowPlayIcon((prev) => ({ ...prev, [index]: false }));
+      }, 800);
+    } else {
+      video.pause();
+      setShowPlayIcon((prev) => ({ ...prev, [index]: true }));
+      setIsPlaying((prev) => ({ ...prev, [index]: false }));
+
+      setTimeout(() => {
+        setShowPlayIcon((prev) => ({ ...prev, [index]: false }));
+      }, 800);
+    }
+  };
+
+  //FOR COMMENTS
 
   useEffect(() => {
     GetReels();
@@ -86,24 +114,21 @@ export default function Reals() {
         ref={containerRef}
         onScroll={onScroll}
         className="
-    mainSection
-    w-[590px] 
-    h-full
-    overflow-y-scroll
-    flex flex-col
-    snap-y snap-mandatory   
-    scroll-smooth           
-    gap-[20px]
-    py-[50px]
-  "
+        mainSection
+        w-[590px] 
+        h-full
+        overflow-y-scroll
+        flex flex-col
+        snap-y snap-mandatory   
+        scroll-smooth           
+        gap-[20px]
+        py-[50px]
+        p-[50px]
+        "
       >
-        {data?.map((user) => {
-          console.log(user);
+        {data?.map((user, index) => {
           return (
             <>
-              {/* <h1 key={user.images} className="text-white text-[20px]">
-                {user.userName}
-              </h1> */}
               <div
                 key={user.postId}
                 className="min-h-[90vh] md:min-h-[696px] md:w-[490px] flex gap-[30px] items-center snap-center "
@@ -111,14 +136,86 @@ export default function Reals() {
                 <div className="MainReelsDiv  relative h-full w-[80%] bg-[#d3d3d3] flex items-center justify-center overflow-hidden rounded-lg  shadow-[#464646]">
                   <div className="absolute -inset-10 bg-gradient-to-b from-[#a7a7a7] via-[#ffffff] to-[#8b8b8b] blur-xl "></div>
                   <video
-                    // controls
+                    ref={(el) => (videoRefs.current[index] = el)}
                     autoPlay
                     muted
                     loop
                     playsInline
+                    onClick={() => togglePlay(index)}
                     src={`http://37.27.29.18:8003/images/${user.images}`}
-                    className="relative w-full shadow-2xs shadow-black "
-                  ></video>
+                    className="relative w-full shadow-2xs shadow-black"
+                  />
+
+                  <button
+                    className="absolute z-[120] flex justify-center items-center w-[30px] h-[30px] bg-[#ffffff62] text-white hover:bg-[#ffffff30] hover:text-[#ffffffbc] rounded-full top-[10px] right-[10px]"
+                    onClick={() => toggleMuteAll(index)}
+                  >
+                    {muted ? (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.5}
+                        stroke="currentColor"
+                        className="size-5"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"
+                        />
+                      </svg>
+                    ) : (
+                      <svg
+                        aria-label="Аудио выключено"
+                        fill="currentColor"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        width={20}
+                      >
+                        <path d="M16.636 7.028a1.5 1.5 0 10-2.395 1.807 5.365 5.365 0 011.103 3.17 5.378 5.378 0 01-1.105 3.176 1.5 1.5 0 102.395 1.806 8.396 8.396 0 001.71-4.981 8.39 8.39 0 00-1.708-4.978zm3.73-2.332A1.5 1.5 0 1018.04 6.59 8.823 8.823 0 0120 12.007a8.798 8.798 0 01-1.96 5.415 1.5 1.5 0 002.326 1.894 11.672 11.672 0 002.635-7.31 11.682 11.682 0 00-2.635-7.31zm-8.963-3.613a1.001 1.001 0 00-1.082.187L5.265 6H2a1 1 0 00-1 1v10.003a1 1 0 001 1h3.265l5.01 4.682.02.021a1 1 0 001.704-.814L12.005 2a1 1 0 00-.602-.917z"></path>
+                      </svg>
+                    )}
+                  </button>
+
+                  {showPlayIcon[index] && (
+                    <div
+                      className="animate-playIcon absolute w-[70px] h-[70px] rounded-full top-[300px] flex items-center justify-center bg-black/40 text-white"
+                      onClick={() => togglePlay(index)}
+                    >
+                      <svg
+                        aria-label="Значок кнопки воспроизведения"
+                        className="x1lliihq x1n2onr6 xq3z1fi"
+                        fill="currentColor"
+                        height="24"
+                        role="img"
+                        viewBox="0 0 24 24"
+                        width="24"
+                      >
+                        <path d="M5.888 22.5a3.46 3.46 0 0 1-1.721-.46l-.003-.002a3.451 3.451 0 0 1-1.72-2.982V4.943a3.445 3.445 0 0 1 5.163-2.987l12.226 7.059a3.444 3.444 0 0 1-.001 5.967l-12.22 7.056a3.462 3.462 0 0 1-1.724.462Z"></path>
+                      </svg>
+                      <style jsx>{`
+                        @keyframes playIconAnim {
+                          0% {
+                            transform: scale(0.2);
+                            opacity: 0;
+                          }
+                          50% {
+                            transform: scale(1.2);
+                            opacity: 1;
+                          }
+                          100% {
+                            transform: scale(1);
+                            opacity: 1;
+                          }
+                        }
+                        .animate-playIcon {
+                          animation: playIconAnim 0.5s ease-out forwards;
+                        }
+                      `}</style>
+                    </div>
+                  )}
+
                   <div className="absolute z-10 bottom-[10px] p-[20px] w-[100%]  flex items-center justify-between">
                     <div className="flex gap-[10px]">
                       <div className="w-[35px] h-[35px] rounded-full over">
@@ -194,11 +291,15 @@ export default function Reals() {
                       <h1>{user.postLikeCount}</h1>
                     </div>
                     {/* COMMENT_BTN */}
-                    <div className="flex flex-col  items-center justify-center">
+                    <div
+                      onClick={() => {
+                        handleOpenComments;
+                        user;
+                      }}
+                      className="flex flex-col  items-center justify-center"
+                    >
                       <svg
-                        onClick={handleOpen}
                         aria-label="Комментировать"
-                        class="x1lliihq x1n2onr6 xyb1xck"
                         fill="currentColor"
                         height="24"
                         role="img"
@@ -220,7 +321,6 @@ export default function Reals() {
                     <button>
                       <svg
                         aria-label="Поделиться"
-                        class="x1lliihq x1n2onr6 xyb1xck"
                         fill="currentColor"
                         height="24"
                         role="img"
