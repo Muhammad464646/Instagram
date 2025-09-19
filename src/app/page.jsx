@@ -13,9 +13,7 @@ export default function Home() {
 	const { posts, fetchPosts, loading, stories, fetchStories } = usePostStore()
 	const [closeShowStories, setCloseShowStories] = useState(false)
 	const [storiesId, setStoriesId] = useState(null)
-	window.addEventListener('beforeunload', () => {
-		localStorage.removeItem('access_token');
-	})
+	
 	function setToId(id) {
 		setStoriesId(id)
 	}
