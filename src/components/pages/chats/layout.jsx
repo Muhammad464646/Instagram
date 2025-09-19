@@ -73,7 +73,7 @@ export default function DefaultChat() {
     return <p className="text-center mt-10 text-red-500">Error: {error}</p>;
 
   return (
-    <div className="min-h-screen w-full p-4">
+    <div className="min-h-screen w-[600px] p-4">
       <Modal open={openDelete} onClose={handleCloseDelete}>
         <Box sx={style}>
           <Typography
@@ -113,7 +113,13 @@ export default function DefaultChat() {
         </Box>
       </Modal>
 
-      <Modal open={openUsers} onClose={handleCloseUsers}>
+      <Modal
+        open={openUsers}
+        onClose={() => {
+          handleCloseUsers();
+          setSearch("");
+        }}
+      >
         <Box sx={style}>
           <Typography
             variant="h6"
@@ -146,7 +152,7 @@ export default function DefaultChat() {
                       .trim()
                       .includes(search.toLowerCase().trim())
                 )
-                .map((user) => (
+                .map((user, i) => (
                   <li
                     key={user.id}
                     className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 cursor-pointer"
@@ -165,9 +171,11 @@ export default function DefaultChat() {
                           </div>
                         )}
                         <div className="flex flex-col ">
-                          <span className="font-medium text-[16px]">
-                            {user.userName}
-                          </span>
+                          <Link href={`/profile/${user.id}`}>
+                            <span className="font-medium text-[16px]">
+                              {user.userName}
+                            </span>
+                          </Link>
                           <span className="font-medium text-[12px]">
                             {user.fullName}
                           </span>
@@ -251,17 +259,26 @@ export default function DefaultChat() {
 
                 <div className="flex-1">
                   <div className="flex justify-between items-center">
-                    <h2 className="font-semibold text-gray-900">
-                      {chat.receiveUserName != profile?.userName
-                        ? chat.receiveUserName
-                        : chat.sendUserName}
-                    </h2>
+                    <Link
+                      href={`/profile/${
+                        chat.sendUserName === profile?.userName
+                          ? chat.receiveUserId
+                          : chat.sendUserId
+                      }`}
+                    >
+                      <h2 className="font-semibold text-gray-900">
+                        {chat.receiveUserName != profile?.userName
+                          ? chat.receiveUserName
+                          : chat.sendUserName}
+                      </h2>
+                    </Link>
                     <span className="text-xs text-gray-500 ">14 ч.</span>
                   </div>
                   <p className="text-gray-500 text-sm truncate">
                     {chat.receiveUserName != profile?.userName
-                        ? chat.receiveUserName
-                        : chat.sendUserName} отправил(-а) вложение
+                      ? chat.receiveUserName
+                      : chat.sendUserName}{" "}
+                    отправил(-а) сообщения
                   </p>
                 </div>
               </li>

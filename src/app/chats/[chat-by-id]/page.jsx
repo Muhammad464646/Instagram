@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import EmojiPicker from "emoji-picker-react";
 import {
   Smile,
   Image as ImageIcon,
@@ -8,14 +9,17 @@ import {
   Trash2,
   EllipsisVertical,
   ArrowLeft,
+  Phone,
 } from "lucide-react";
-import { useRef } from "react";
 import InstaAudio from "@/components/pages/chats/audio";
 import InstagramImage from "@/components/pages/chats/InstagramImage";
 import InstagramVideo from "@/components/pages/chats/InstagramVideo";
 import { useChatStore } from "@/store/pages/chat/pages/chat-by-id/chatbyid";
 import { Skeleton } from "@mui/material";
 import Link from "next/link";
+import { io } from "socket.io-client";
+
+const socket = io("http://37.27.29.18:8003");
 
 function isSingleEmoji(text) {
   if (!text) return false;
@@ -36,6 +40,7 @@ export default function ChatById({ params }) {
   } = useChatStore();
 
   const chatId = params["chat-by-id"];
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const chatContainerRef = useRef(null);
   const [message, setMessage] = useState("");
   const [file, setFile] = useState(null);
@@ -43,6 +48,73 @@ export default function ChatById({ params }) {
   const [mediaRecorder, setMediaRecorder] = useState(null);
   const [hoveredMessage, setHoveredMessage] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+
+  const [peerConnection, setPeerConnection] = useState(null);
+  const [remoteAudio, setRemoteAudio] = useState(null);
+
+  const startCall = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const pc = new RTCPeerConnection();
+      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+
+      pc.ontrack = (event) => {
+        const audio = new Audio();
+        audio.srcObject = event.streams[0];
+        audio.autoplay = true;
+        setRemoteAudio(audio);
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      socket.emit("call-user", { offer, to: chatById[0].userId });
+
+      setPeerConnection(pc);
+    } catch (err) {
+      alert("Не удалось получить доступ к микрофону.");
+    }
+  };
+
+  const stopCall = () => {
+    peerConnection?.close();
+    setPeerConnection(null);
+    remoteAudio?.pause();
+  };
+
+  useEffect(() => {
+    socket.on("call-made", async (data) => {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const pc = new RTCPeerConnection();
+      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+
+      pc.ontrack = (event) => {
+        const audio = new Audio();
+        audio.srcObject = event.streams[0];
+        audio.autoplay = true;
+        setRemoteAudio(audio);
+      };
+
+      await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+
+      socket.emit("make-answer", { answer, to: data.from });
+
+      setPeerConnection(pc);
+    });
+
+    socket.on("answer-made", async (data) => {
+      await peerConnection?.setRemoteDescription(
+        new RTCSessionDescription(data.answer)
+      );
+    });
+
+    return () => {
+      socket.off("call-made");
+      socket.off("answer-made");
+    };
+  }, [peerConnection]);
 
   const startRecording = async () => {
     try {
@@ -91,6 +163,7 @@ export default function ChatById({ params }) {
       getProfile();
     }
   }, [chatId, getChatById, getProfile]);
+
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop =
@@ -115,87 +188,76 @@ export default function ChatById({ params }) {
   if (loading)
     return (
       <div>
-        <div className="flex items-center p-[8px]">
-          <div className="flex flex-col ">
-            <Skeleton variant="text" height={100} width={200} />
-          </div>
-        </div>
-        <div className="flex items-center p-[8px]">
-          <div className="flex flex-col ">
-            <Skeleton variant="text" height={100} width={200} />
-          </div>
-        </div>
-        <div className="flex items-center p-[8px]">
-          <div className="flex flex-col ">
-            <Skeleton variant="text" height={100} width={200} />
-          </div>
-        </div>
-        <div className="flex items-center p-[8px]">
-          <div className="flex flex-col ">
-            <Skeleton variant="text" height={100} width={200} />
-          </div>
-        </div>
-        <div className="flex items-center p-[8px]">
-          <div className="flex flex-col ">
-            <Skeleton variant="text" height={100} width={200} />
-          </div>
-        </div>
-        <div className="flex items-center p-[8px]">
-          <div className="flex flex-col ">
-            <Skeleton variant="text" height={100} width={200} />
-          </div>
-        </div>
-        <div className="flex items-center p-[8px]">
-          <div className="flex flex-col ">
-            <Skeleton variant="text" height={100} width={200} />
-          </div>
-        </div>
-        <div className="flex items-center p-[8px]">
-          <div className="flex flex-col ">
-            <Skeleton variant="text" height={100} width={200} />
-          </div>
-        </div>
+        {Array(8)
+          .fill()
+          .map((_, i) => (
+            <div key={i} className="flex items-center p-[8px]">
+              <div className="flex flex-col ">
+                <Skeleton variant="text" height={100} width={200} />
+              </div>
+            </div>
+          ))}
       </div>
     );
   if (error) return <p>Error: {error}</p>;
 
   return (
     <div className="w-full absolute md:relative h-screen flex flex-col bg-white">
-      <div className="flex items-center gap-3 px-4 py-3 border-b shadow-sm sticky top-0 bg-white z-20">
-        <Link href={`/chats`}>
-          <button className="md:hidden p-2 rounded-full hover:bg-gray-100 transition">
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
-          </button>
-        </Link>
+      <div className="flex justify-between items-center px-4 py-3 border-b shadow-sm sticky top-0 bg-white z-20">
+        <div className="flex items-center gap-3">
+          <Link href={`/chats`}>
+            <button className="md:hidden p-2 rounded-full hover:bg-gray-100 transition">
+              <ArrowLeft className="w-5 h-5 text-gray-700" />
+            </button>
+          </Link>
 
-        {chatById &&
-        chatById.filter((el) => el.userName !== profile?.userName).at(0)
-          ?.userImage ? (
-          <img
-            src={`http://37.27.29.18:8003/images/${
-              chatById.filter((el) => el.userName !== profile?.userName).at(0)
-                ?.userImage
-            }`}
-            alt="Avatar"
-            className="w-12 h-12 rounded-full object-cover border border-gray-200"
-          />
-        ) : (
-          <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center text-white font-bold text-lg border border-gray-200">
+          {chatById &&
+          chatById.filter((el) => el.userName !== profile?.userName).at(0)
+            ?.userImage ? (
+            <img
+              src={`http://37.27.29.18:8003/images/${
+                chatById.filter((el) => el.userName !== profile?.userName).at(0)
+                  ?.userImage
+              }`}
+              alt="Avatar"
+              className="w-12 h-12 rounded-full object-cover border border-gray-200"
+            />
+          ) : (
+            <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center text-white font-bold text-lg border border-gray-200">
+              {chatById
+                ? chatById
+                    .filter((el) => el.userName !== profile?.userName)
+                    .at(0)
+                    ?.userName?.[0]?.toUpperCase() || "?"
+                : "?"}
+            </div>
+          )}
+
+          <h1 className="font-semibold text-gray-800 text-lg truncate">
             {chatById
-              ? chatById
-                  .filter((el) => el.userName !== profile?.userName)
-                  .at(0)
-                  ?.userName?.[0]?.toUpperCase() || "?"
-              : "?"}
-          </div>
-        )}
+              ? chatById.filter((el) => el.userName !== profile?.userName).at(0)
+                  ?.userName
+              : "Besohib"}
+          </h1>
+        </div>
 
-        <h1 className="font-semibold text-gray-800 text-lg truncate">
-          {chatById
-            ? chatById.filter((el) => el.userName !== profile?.userName).at(0)
-                ?.userName
-            : "Besohib"}
-        </h1>
+        <div className="flex gap-2">
+          {peerConnection ? (
+            <button
+              onClick={stopCall}
+              className="p-2 hover:bg-red-100 rounded-full transition text-red-600"
+            >
+              End Call
+            </button>
+          ) : (
+            <button
+              onClick={startCall}
+              className="p-2 hover:bg-gray-100 rounded-full transition"
+            >
+              <Phone />
+            </button>
+          )}
+        </div>
       </div>
 
       <div
@@ -226,12 +288,22 @@ export default function ChatById({ params }) {
                   onMouseEnter={() => setHoveredMessage(el.messageId)}
                   onMouseLeave={() => setHoveredMessage(null)}
                 >
-                  {!isMe && (
-                    <img
-                      src={`http://37.27.29.18:8003/images/${el.userImage}`}
-                      className="w-7 h-7 rounded-full object-cover"
-                    />
-                  )}
+                  {!isMe &&
+                    (el.userImage ? (
+                      <img
+                        src={`http://37.27.29.18:8003/images/${el.userImage}`}
+                        className="w-7 h-7 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center text-white font-bold text-lg border border-gray-200">
+                        {chatById
+                          ? chatById
+                              .filter((el) => el.userName !== profile?.userName)
+                              .at(0)
+                              ?.userName?.[0]?.toUpperCase() || "?"
+                          : "?"}
+                      </div>
+                    ))}
                   <div className="relative">
                     <div
                       className={`rounded-2xl shadow-sm ${bubbleBase} ${bubbleExtra}`}
@@ -294,9 +366,19 @@ export default function ChatById({ params }) {
       </div>
 
       <div className="flex items-center gap-2 border-t px-3 py-2 bg-white sticky bottom-0">
-        <button className="text-gray-500 hover:text-gray-700">
+        <button
+          onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+          className="text-gray-500 hover:text-gray-700"
+        >
           <Smile size={22} />
         </button>
+        {showEmojiPicker && (
+          <div className="absolute bottom-16 left-4 z-50">
+            <EmojiPicker
+              onEmojiClick={(emoji) => setMessage((prev) => prev + emoji.emoji)}
+            />
+          </div>
+        )}
         <input
           type="text"
           placeholder="Message..."
