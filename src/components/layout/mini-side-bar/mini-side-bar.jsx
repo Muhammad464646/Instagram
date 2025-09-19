@@ -28,6 +28,7 @@ import {
 	videoActive,
 } from '@/assets/icon/layout/svg'
 import axios from 'axios'
+import Notification from '@/components/notification/Notification'
 
 const LightTooltip = styled(({ className, ...props }) => (
 	<Tooltip {...props} classes={{ popper: className }} />
@@ -120,7 +121,7 @@ const MiniSideBar = ({ children }) => {
 									</div>
 								</Link>
 							</LightTooltip>
-							<LightTooltip
+							{/* <LightTooltip
 								title={t('layout.notification')}
 								placement='right'
 								arrow
@@ -128,7 +129,8 @@ const MiniSideBar = ({ children }) => {
 								<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
 									{renderIcon('/notification', likeActive, like)}
 								</div>
-							</LightTooltip>
+							</LightTooltip> */}
+							<Notification/>
 							<LightTooltip title={t('layout.create')} placement='right' arrow>
 								<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
 									{add}
