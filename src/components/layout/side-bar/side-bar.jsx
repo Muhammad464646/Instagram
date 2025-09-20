@@ -355,28 +355,23 @@ export default function SideBar({ children }) {
 								<p className='text-lg'>{t('layout.create')}</p>
 							</button>
 
-							<NavLink
-								href='/profile'
-								icon={
-									<Image
-										className={`${
-											pathname === '/profile'
-												? 'border-2 border-black rounded-full'
-												: ''
-										} h-10 w-10`}
-										className={`${
-											pathname === '/profile'
-												? 'border-2 border-black rounded-full'
-												: ''
-										} h-10 w-10`}
-										src={Profile}
-										alt='Profile'
-									/>
-								}
-								label={t('layout.profile')}
-								isActive={isActive}
-							/>
-						</div>
+              <NavLink
+                href='/profile'
+                icon={
+                  <Image
+                    className={`${pathname === '/profile'
+                      ? 'border-2 border-black rounded-full'
+                      : ''
+                      } h-10 w-10`}
+                  
+                    src={Profile}
+                    alt='Profile'
+                  />
+                }
+                label={t('layout.profile')}
+                isActive={isActive}
+              />
+            </div>
 
 						<div className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100'>
 							{threads}
