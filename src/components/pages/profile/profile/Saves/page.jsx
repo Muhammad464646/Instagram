@@ -3,6 +3,7 @@ import { useFav } from '@/store/pages/profile/profile/store-profile'
 import Image from 'next/image'
 import { useEffect } from 'react'
 import image78 from "@/components/pages/profile/profile/Saves/images/image 78.png"
+import { Heart, Play } from 'lucide-react'
 export default function SavedPage() {
 	const { favourite, getFav, getFavLoading } = useFav()
 
@@ -25,16 +26,19 @@ export default function SavedPage() {
 				</button>
 			</div>
 			{favourite?.length > 0 ? <div className="grid grid-cols-3 gap-3 w-full">
-				{favourite?.map((_, idx) => (
+				{favourite?.map((i, idx) => (
 					<div
 						key={idx}
-						className="w-full aspect-square rounded-lg bg-gray-200"
+						className="w-full aspect-square relative rounded-lg bg-gray-200"
 						style={{
-							backgroundImage: `url(/placeholder-${idx}.jpg)`,
+							backgroundImage: `url("http://37.27.29.18:8003/images/${i?.images[0]}")`,
 							backgroundSize: 'cover',
 							backgroundPosition: 'center',
 						}}
-					></div>
+					>
+						<p className='text-white flex gap-2 items-center absolute bottom-3 left-3'><Heart /> {i?.postLikeCount}</p>
+						<p className='text-white flex gap-2 items-center absolute bottom-3 right-3'><Play /> {i?.postView}</p>
+					</div>
 				))}
 			</div> :
 				<div className='flex items-center py-32 w-full flex-col'>
