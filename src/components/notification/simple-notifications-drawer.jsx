@@ -14,12 +14,12 @@ import {
   CircularProgress,
 } from "@mui/material"
 import CloseIcon from "@mui/icons-material/Close"
-import { useSubscribers } from "@/store/pages/notification/notification"
+import { usePosts, useSubscribers } from "@/store/pages/notification/notification"
 import Link from "next/link"
 
 const SimpleNotificationsDrawer = ({ open, onClose }) => {
   const { data, loading, error, getSubscribers, followToUser } = useSubscribers()
-  console.log(data);
+  const { data: posts, loading: postsLoading, error: postsError, getPosts } = usePosts()
 
   const [isMounted, setIsMounted] = useState(open)
   const [isVisible, setIsVisible] = useState(open)
@@ -35,7 +35,6 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
       return () => clearTimeout(timeout)
     }
   }, [open])
-
   if (!isMounted) return null
 
   const renderSection = (title, items) => (
@@ -118,7 +117,7 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
       sx={{
         position: "fixed",
         top: 0,
-        left: { xs: 0, sm: 320 },
+        left: { xs: 0, sm: 65 },
         width: { xs: "100%", sm: 400 },
         height: "100vh",
         backgroundColor: "#fff",

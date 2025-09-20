@@ -376,6 +376,13 @@ export const useMy_Profile = create(set => ({
 			set({ getSubscribersLoading: false })
 		}
 	},
+
+	updateSubscriptionState: (userId, isFollow) =>
+		set(state => ({
+			subscribtions: isFollow
+				? [...(state.subscribtions || []), { userId }]
+				: (state.subscribtions || []).filter(u => u.userId !== userId),
+		})),
 }))
 
 export const useGet_Storyes = create(set => ({

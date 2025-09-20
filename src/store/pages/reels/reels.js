@@ -49,5 +49,18 @@ export const useData = create((set, get) => ({
     }
   },
 
-  GetComments: async () => {},
+  AddView: async (postId) => {
+    try {
+      await axiosRequest.post(
+        `http://37.27.29.18:8003/Post/view-post?postId=${postId}`
+      );
+    } catch (error) {
+      console.error(error);
+      
+      
+    }
+  },
+
+
+  AddComment: async () => {},
 }));
