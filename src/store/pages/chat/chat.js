@@ -63,7 +63,7 @@ export const useChatStore = create((set, get) => ({
           : null;
 
       const res = await fetch(
-        "http://37.27.29.18:8003/User/get-users?PageSize=70",
+        "http://37.27.29.18:8003/User/get-users?PageSize=500",
         {
           method: "GET",
           headers: { accept: "*/*", Authorization: `Bearer ${token}` },

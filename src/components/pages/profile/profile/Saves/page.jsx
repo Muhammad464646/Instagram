@@ -1,15 +1,20 @@
 "use client"
 import { useFav } from '@/store/pages/profile/profile/store-profile'
 import Image from 'next/image'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import image78 from "@/components/pages/profile/profile/Saves/images/image 78.png"
 import { Heart, Play } from 'lucide-react'
+import Reels from '../Modal'
 export default function SavedPage() {
 	const { favourite, getFav, getFavLoading } = useFav()
+	const [open, setOpen] = useState(false)
+	const [start, setStart] = useState(0)
 
 	useEffect(() => {
 		getFav()
 	}, [])
+
+
 
 	if (getFavLoading) {
 		return (<div className='flex justify-center items-center w-full h-full py-32'>
@@ -28,6 +33,7 @@ export default function SavedPage() {
 			{favourite?.length > 0 ? <div className="grid grid-cols-3 gap-3 w-full">
 				{favourite?.map((i, idx) => (
 					<div
+						onClick={()=>{setStart(idx), setOpen(true)}}
 						key={idx}
 						className="w-full aspect-square relative rounded-lg bg-gray-200"
 						style={{
@@ -47,7 +53,7 @@ export default function SavedPage() {
 					</div>
 					<p>Your favourites is empty</p>
 				</div>}
-
+			<Reels open={open} posts={favourite} startIndex={start} onClose={() => setOpen(false)} />
 		</div>
 	)
 }
