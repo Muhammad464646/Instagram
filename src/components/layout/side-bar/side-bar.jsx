@@ -148,7 +148,7 @@ export default function SideBar({ children }) {
                   href={`/profile/${user.id}`}
                   key={user.id}
                   className="p-2 hover:bg-gray-100 cursor-pointer flex items-center gap-3"
-                  onClick={() => AddSearchHystory(user.id)}
+                  onClick={() => { AddSearchHystory(user.id), setQuery('') }}
                 >
                   <img
                     src={`http://37.27.29.18:8003/images/${user.avatar}`}
@@ -263,7 +263,28 @@ export default function SideBar({ children }) {
       <section className='w-[320px] h-[100%] fixed border-r-2 border-gray-300'>
         <div className='sideBar h-full pb-[100px]'>
           <div className='m-auto pt-[20px] ml-[20px] flex pb-[10px] mt-[20px]'>
-            {homeIcon}
+            {pathname == '/reels' ? <NavLink
+              href='/'
+              icon={video}
+              activeIcon={videoActive}
+              isActive={isActive}
+            /> : ''
+            }
+            {pathname == '/' ? <NavLink
+              href='/'
+              icon={homeIcon}
+              activeIcon={homeIconActive}
+              isActive={isActive}
+            /> : ''
+            }
+            {pathname == '/explore' ? <NavLink
+              href='/explore'
+              icon={compas}
+              activeIcon={compasActive}
+            
+              isActive={isActive}
+            /> : ''
+            }
           </div>
 
           <div className='flex flex-col justify-between h-full'>
@@ -323,8 +344,8 @@ export default function SideBar({ children }) {
                       : ''
                       } h-10 w-10`}
                     className={`${pathname === '/profile'
-                        ? 'border-2 border-black rounded-full'
-                        : ''
+                      ? 'border-2 border-black rounded-full'
+                      : ''
                       } h-10 w-10`}
                     src={Profile}
                     alt='Profile'
@@ -354,8 +375,8 @@ export default function SideBar({ children }) {
               >
                 <MenuItem onClick={handleClose}>Настройки</MenuItem>
                 <MenuItem onClick={handleClose}>Сохраненное</MenuItem>
-               <DarkMode/>
-                <Language/>
+                <DarkMode />
+                <Language />
                 <MenuItem onClick={handleClose}>Сменить аккаунт</MenuItem>
                 <Divider />
                 <MenuItem onClick={handleClose}>Выйти</MenuItem>
