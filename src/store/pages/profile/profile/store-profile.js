@@ -230,30 +230,16 @@ export const usePosts = create(set => ({
 export const useMy_Profile = create(set => ({
 	subscribers: null,
 	subscribtions: null,
-	followUserLoading: false,
-	dontFollowUserLoading: false,
+	MYsubscribtions: null,
 	getSubscribtionsLoading: false,
 	getSubscribersLoading: false,
-
-	dontFollowUser: async id => {
-		set({ dontFollowUserLoading: true })
-		try {
-			await axios.delete(
-				'http://37.27.29.18:8003/FollowingRelationShip/delete-following-relation-ship?followingUserId=' +
-					id,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
-			)
-		} finally {
-			set({ dontFollowUserLoading: false })
-		}
-	},
+	followUserLoading: {},
+	dontFollowUserLoading: {},
 
 	followUser: async id => {
-		set({ followUserLoading: true })
+		set(state => ({
+			followUserLoading: { ...state.followUserLoading, [id]: true },
+		}))
 		try {
 			await axios.post(
 				'http://37.27.29.18:8003/FollowingRelationShip/add-following-relation-ship?followingUserId=' +
@@ -267,6 +253,30 @@ export const useMy_Profile = create(set => ({
 			)
 			const { data } = await axios.get(
 				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
+					localStorage.getItem('userID'),
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ MYsubscribtions: data?.data })
+		} finally {
+			set(state => {
+				const loading = { ...state.followUserLoading }
+				delete loading[id]
+				return { followUserLoading: loading }
+			})
+		}
+	},
+
+	dontFollowUser: async id => {
+		set(state => ({
+			dontFollowUserLoading: { ...state.dontFollowUserLoading, [id]: true },
+		}))
+		try {
+			await axios.delete(
+				'http://37.27.29.18:8003/FollowingRelationShip/delete-following-relation-ship?followingUserId=' +
 					id,
 				{
 					headers: {
@@ -274,13 +284,35 @@ export const useMy_Profile = create(set => ({
 					},
 				}
 			)
-			set({ subscribtions: data?.data })
+			const { data } = await axios.get(
+				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
+					localStorage.getItem('userID'),
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ MYsubscribtions: data?.data })
 		} finally {
-			set({ followUserLoading: false })
+			set(state => {
+				const loading = { ...state.dontFollowUserLoading }
+				delete loading[id]
+				return { dontFollowUserLoading: loading }
+			})
 		}
 	},
 
-	getSubscribtions: async (pathname,id) => {
+	updateSubscriptionState: (userId, isFollow) =>
+		set(state => ({
+			MYsubscribtions: isFollow
+				? [...(state.MYsubscribtions || []), { userShortInfo: { userId } }]
+				: (state.MYsubscribtions || []).filter(
+						u => u.userShortInfo?.userId !== userId
+				  ),
+		})),
+
+	getSubscribtions: async (pathname, id) => {
 		set({ getSubscribtionsLoading: true })
 		try {
 			const { data } = await axios.get(
@@ -298,6 +330,25 @@ export const useMy_Profile = create(set => ({
 				}
 			)
 			set({ subscribtions: data?.data })
+		} finally {
+			set({ getSubscribtionsLoading: false })
+		}
+	},
+
+	getMySubscribtions: async () => {
+		set({ getSubscribtionsLoading: true })
+		try {
+			const { data } = await axios.get(
+				`http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=${localStorage.getItem(
+					'userID'
+				)}`,
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ MYsubscribtions: data?.data })
 		} finally {
 			set({ getSubscribtionsLoading: false })
 		}
@@ -325,13 +376,6 @@ export const useMy_Profile = create(set => ({
 			set({ getSubscribersLoading: false })
 		}
 	},
-
-	updateSubscriptionState: (userId, isFollow) =>
-		set(state => ({
-			subscribtions: isFollow
-				? [...(state.subscribtions || []), { userId }]
-				: (state.subscribtions || []).filter(u => u.userId !== userId),
-		})),
 }))
 
 export const useGet_Storyes = create(set => ({
