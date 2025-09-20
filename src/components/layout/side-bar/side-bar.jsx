@@ -343,10 +343,7 @@ export default function SideBar({ children }) {
                       ? 'border-2 border-black rounded-full'
                       : ''
                       } h-10 w-10`}
-                    className={`${pathname === '/profile'
-                      ? 'border-2 border-black rounded-full'
-                      : ''
-                      } h-10 w-10`}
+                  
                     src={Profile}
                     alt='Profile'
                   />
