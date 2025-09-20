@@ -57,6 +57,7 @@ export const useData = create((set, get) => ({
     } catch (error) {
       console.error(error);
       
+      
     }
   },
 
