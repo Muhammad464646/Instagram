@@ -3,9 +3,11 @@
 import { useData } from "@/store/pages/reels/reels";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import ComentModal from "@/components/pages/reels/comentMOdal";
+
 
 export default function Reals() {
-  const { data, GetReels, AddLike } = useData((state) => state);
+  const { data, GetReels, AddLike, AddView } = useData((state) => state);
   const [visibleCount, setVisibleCount] = useState(3);
   const [animating, setAnimating] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -30,6 +32,7 @@ export default function Reals() {
     const newIndex = Math.floor(scrollTop / height);
     if (newIndex !== currentIndex) {
       setCurrentIndex(newIndex);
+      setIsModalOpen(false)
     }
     if (newIndex + 2 >= visibleCount && visibleCount < data.length) {
       setVisibleCount((prev) => Math.min(prev + 2, data.length));
@@ -53,11 +56,15 @@ export default function Reals() {
       (entries) => {
         entries.forEach((entry) => {
           const video = entry.target;
+          // const postId = video.dataset.postId;
           if (entry.isIntersecting) {
             video.play().catch(() => {});
-
             video.muted = muted;
-          } else {
+          }
+          // if (postId) {
+          //   AddView(postId);
+          // }
+          else {
             video.pause();
             video.muted = true;
           }
@@ -104,12 +111,21 @@ export default function Reals() {
 
   //FOR COMMENTS
 
+  const [activePost, setActivePost] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   useEffect(() => {
     GetReels();
   }, []);
 
   return (
-    <section className="bg-[rgb(255,255,255)] w-[100%] h-[100vh] flex justify-center">
+    <section className="bg-[#ffffff] w-[100%] h-[100vh] flex justify-center">
+      {isModalOpen && activePost && (
+        <ComentModal
+          post={activePost} // передаем весь объект поста
+          onClose={() => setIsModalOpen(false)}
+        />
+      )}
       <div
         ref={containerRef}
         onScroll={onScroll}
@@ -141,6 +157,8 @@ export default function Reals() {
                     muted
                     loop
                     playsInline
+                    data-index={index}
+                    data-postId={user.postId}
                     onClick={() => togglePlay(index)}
                     src={`http://37.27.29.18:8003/images/${user.images}`}
                     className="relative w-full shadow-2xs shadow-black"
@@ -222,9 +240,13 @@ export default function Reals() {
                         <Image
                           width={100}
                           height={100}
-                          src={`http://37.27.29.18:8003/images/${user?.userImage}`}
+                          src={
+                            user.userImage
+                              ? `http://37.27.29.18:8003/images/${user?.userImage}`
+                              : "/image.png"
+                          }
                           className="w-[100%] h-[100%] rounded-full"
-                          alt=""
+                          alt="./image.png"
                         />
                       </div>
                       <div className="flex flex-col">
@@ -293,8 +315,8 @@ export default function Reals() {
                     {/* COMMENT_BTN */}
                     <div
                       onClick={() => {
-                        handleOpenComments;
-                        user;
+                        setActivePost(user); // передаём объект поста
+                        setIsModalOpen(true); // открываем модалку
                       }}
                       className="flex flex-col  items-center justify-center"
                     >
@@ -388,11 +410,15 @@ export default function Reals() {
                     </svg>
                   </button>
                   {/* MUSIC_BTN */}
-                  <div className="w-[30px] rounded-[5px] border h-[30px] flex items-center justify-center overflow-hidden">
+                  <div className="w-[28px] rounded-[5px] border h-[28px] flex items-center justify-center overflow-hidden">
                     <Image
-                      width={120}
-                      height={120}
-                      src={`http://37.27.29.18:8003/images/${user?.userImage}`}
+                      width={100}
+                      height={100}
+                      src={
+                        user.userImage
+                          ? `http://37.27.29.18:8003/images/${user?.userImage}`
+                          : "/image.png"
+                      }
                       className="w-[100%] h-[100%]"
                       alt=""
                     />

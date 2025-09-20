@@ -35,9 +35,6 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
       return () => clearTimeout(timeout)
     }
   }, [open])
-  console.log(posts);
-
-
   if (!isMounted) return null
 
   const renderSection = (title, items) => (

@@ -123,8 +123,6 @@ export default function ClientProfile({ children }) {
 			window.location.href = '/login'
 		}
 	}, [])
-
-
 	const profileLoading = getMyProfileLoading || getUserProfileLoading
 	const storiesLoading = getStoryesLoading || getOtherStoryesLoading
 
@@ -269,8 +267,7 @@ export default function ClientProfile({ children }) {
 							return (
 								<Box key={u?.userId} className="flex items-center justify-between mb-2">
 									<div className="flex items-center gap-2">
-										{u.userPhoto ? <div className='w-10 h-10 relative'>
-											<Image
+										{u.userPhoto ? <div className='w-10 h-10 relative'>											<Image
 												src={u.userPhoto ? `http://37.27.29.18:8003/images/${u.userPhoto}` : Profile}
 												alt=""
 												fill
@@ -302,7 +299,6 @@ export default function ClientProfile({ children }) {
 					}
 				</Box >
 			</Modal >
-
 			<Modal open={openSubscribtions} onClose={() => setOpenSubscribtions(false)}>
 				<Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 400, bgcolor: 'background.paper', borderRadius: 2, boxShadow: 24, p: 2 }}>
 					<Box className="flex justify-between items-center mb-2">
