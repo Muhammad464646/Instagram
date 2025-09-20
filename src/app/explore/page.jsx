@@ -1,41 +1,69 @@
 "use client"
-import { commentIcon, emptyLike, heartIcon, sendIcon, useDataExplore } from "@/store/pages/explore/explore";
-import { useEffect, useState } from "react";
+import { cancelIcon, commentIcon, emojiIcon, emptyLike, emptySaveIcon, heartIcon, muteOff, muteOn, oneMoreImageIcon, sendIcon, useDataExplore, userIcon, videoIcon } from "@/store/pages/explore/explore";
+import { useEffect, useRef, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
+import Image from "next/image";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import Image from "next/image";
-import { like } from "@/assets/icon/layout/svg";
-const cancelIcon = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8">
-    <path fillRule="evenodd" d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
-</svg>
-const emojiIcon = <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-    <path strokeLinecap="round" strokeLinejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z" />
-</svg>
-const videoIcon = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8"> <path fillRule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clipRule="evenodd" /> </svg>
-const oneMoreImageIcon = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-6"> <path d="M16.5 6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7.5a3 3 0 0 0 3 3v-6A4.5 4.5 0 0 1 10.5 6h6Z" /> <path d="M18 7.5a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3h-7.5a3 3 0 0 1-3-3v-7.5a3 3 0 0 1 3-3H18Z" /> </svg>
+import dynamic from "next/dynamic";
+import { UserIcon } from "lucide-react";
+const EmojiPicker = dynamic(() => import("emoji-picker-react"), { ssr: false });
+
+
 export default function Explore() {
-    const { data, GetExplore, postLike, GetComments, comments } = useDataExplore((state) => state);
+    const [isClient, setIsClient] = useState(false);
+    const commentsRef = useRef(null);
+    const [commentPost, setCommentPost] = useState(null)
+    const { data, GetExplore, postLike, addComment, GetUsers, data_Users } = useDataExplore((state) => state);
     const [media, setMedia] = useState([]);
     const [userName, setUserName] = useState("");
     const [infoModal, setInfoModal] = useState(false);
-    const [likes, setLikes] = useState("");
-    const [likesToggle, setLikesToggle] = useState(false);
+    const [likes, setLikes] = useState(0);
+    const [liked, setLiked] = useState(false);
+    const [ava, setAva] = useState(null);
     const [postId, setPostId] = useState(null);
+    const [mute, setMute] = useState(false);
+    const [showPicker, setShowPicker] = useState(false);
+    const [pause, setPause] = useState(false);
+    const videoRef = useRef(null);
+    const [published, setPublished] = useState(null);
+    const [text, setText] = useState("");
 
     const showInfoModal = async (post) => {
         setInfoModal(true);
+        setCommentPost(post);
         const files = post.images.map(img => `http://37.27.29.18:8003/images/${img}`);
         setMedia(files);
         setUserName(post.userName);
-        setLikes(post.postLikeCount);
+        setLiked(post.postLike); // сервер должен отдавать true/false
+        setLikes(Number(post.postLikeCount));
         setPostId(post.postId);
-
+        setPublished(new Date(post.datePublished));
+        setAva(data_Users.avatar);
         // загружаем комменты
-        await GetComments(post.postId);
     };
+    useEffect(() => setIsClient(true), []);
+
+    useEffect(() => {
+        if (infoModal) {
+            // когда модалка открыта — блокируем скролл страницы
+            document.body.style.overflow = "hidden";
+        } else {
+            // когда модалка закрыта — возвращаем как было
+            document.body.style.overflow = "auto";
+        }
+
+        // очистка на всякий случай
+        return () => {
+            document.body.style.overflow = "auto";
+        };
+    }, [infoModal]);
+
+    useEffect(() => {
+        GetUsers();
+    }, []);
 
     useEffect(() => {
         GetExplore();
@@ -45,9 +73,16 @@ export default function Explore() {
         <div>
             {infoModal && (
                 <div className="flex items-center justify-center fixed z-50 inset-0 bg-black/60">
-                    <div className="flex flex-col gap-[20px] w-[90%] mx-auto h-[90vh] bg-white">
+                    <div className="flex flex-col gap-[20px] rounded w-full lg:w-[65%] mx-auto h-[100vh] lg:h-[90vh] bg-white">
                         <div className="flex flex-col lg:flex-row lg:items-start gap-4">
-                            <div className="lg:w-[50%] w-[90%] h-[90vh] lg:h-[80vh]">
+                            <div className="lg:w-[50%] w-[90%] m-auto lg:h-[90vh]">
+                                <div className="flex items-center py-[20px] justify-between lg:hidden">
+                                    <h1 className="text-xl font-semibold">{userName}</h1>
+                                    <span className="text-blue-500 font-bold">Подписаться</span>
+                                    <button onClick={() => setInfoModal(false)}>
+                                        {cancelIcon}
+                                    </button>
+                                </div>
                                 <Swiper
                                     modules={[Navigation, Pagination]}
                                     navigation
@@ -59,19 +94,44 @@ export default function Explore() {
                                     {media.map((file, i) => (
                                         <SwiperSlide key={i} className="relative h-full">
                                             {file.endsWith(".mp4") ? (
-                                                <video
-                                                    src={file}
-                                                    className="w-full h-full rounded object-cover"
-                                                    loop
-                                                    autoPlay
-                                                />
+                                                <div className="relative w-full h-full">
+                                                    <video
+                                                        src={file}
+                                                        ref={videoRef}
+                                                        className="lg:w-full lg:h-full rounded-l object-cover"
+                                                        loop
+                                                        autoPlay
+                                                        onClick={() => { pause ? videoRef.current.play() : videoRef.current.pause(); setPause(!pause); }}
+                                                        muted={mute}
+                                                    />
+
+                                                    <div
+                                                        className="absolute bottom-2 right-2 bg-black/50 text-white lg:p-2 rounded-full cursor-pointer"
+                                                        onClick={() => setMute((prev) => !prev)}
+                                                    >
+                                                        {mute ? muteOff : muteOn}
+                                                    </div>
+                                                    {pause && (
+                                                        <div
+                                                            className="absolute inset-0 text-white flex items-center justify-center bg-black/50 rounded-full lg:p-2 w-[10%] h-[6vh] my-auto mx-auto text-2xl z-50 cursor-pointer"
+                                                            onClick={() => {
+                                                                setPause((prev) => !prev)
+                                                                videoRef.current.play();
+                                                                setPause(false);
+                                                            }}
+                                                        >
+                                                            {videoIcon}
+                                                        </div>
+                                                    )}
+                                                </div>
                                             ) : (
-                                                <div className="w-full h-full relative rounded overflow-hidden">
+                                                <div className="lg:w-full lg:h-full relative rounded-l overflow-hidden">
                                                     <Image
                                                         src={file}
                                                         alt={`image-${i}`}
-                                                        fill
-                                                        className="object-cover"
+                                                        width={300}
+                                                        height={300}
+                                                        className="lg:w-full lg:h-full object-cover"
                                                     />
                                                 </div>
                                             )}
@@ -81,68 +141,124 @@ export default function Explore() {
                             </div>
 
                             {/* правая колонка */}
-                            <div className="flex flex-col justify-between min-h-[70vh] p-[20px] w-[50%]">
+                            <div className="lg:flex hidden flex-col justify-between lg:h-[90vh]  lg:p-[20px] lg:w-[50%]">
                                 <div className="flex items-center gap-[20px]">
                                     <h1 className="text-xl font-semibold">{userName}</h1>
                                     <span className="mt-[-20px] text-[40px]">.</span>
                                     <span className="text-blue-500 font-bold">Подписаться</span>
                                 </div>
-
+                                <hr className="border-gray-300 py-2" />
                                 {/* 🗨️ Комментарии */}
-                                <div className="flex flex-col gap-2 overflow-y-auto max-h-[40vh]">
-                                    {comments.length > 0 ? (
-                                        comments.map((com, idx) => (
-                                            <div key={idx} className="flex flex-col bg-white p-2 rounded shadow">
-                                                <span className="font-semibold">{com.userName}</span>
+                                <div ref={commentsRef} className="flex flex-col gap-5 overflow-y-auto h-[60vh]">
+                                    {commentPost?.comments?.map((com, idx) => (
+                                        <div key={idx} className="flex flex-col gap-2">
+                                            <div key={idx} className="flex items-start gap-2">
+                                                <div className="flex items-center gap-4">
+                                                    <Image
+                                                        alt={com.userName}
+                                                        width={20}
+                                                        height={20}
+                                                        className="rounded-full w-7 h-7 object-cover"
+                                                        src={com.userImage
+                                                            ? `http://37.27.29.18:8003/images/${com.userImage}`
+                                                            : userIcon}
+                                                    />
+                                                    <span className="font-semibold">{com.userName}</span>
+                                                </div>
                                                 <p>{com.comment}</p>
                                             </div>
-                                        ))
-                                    ) : (
-                                        <p className="text-gray-500">Комментариев пока нет</p>
-                                    )}
+                                            <div className="ml-[11%]">
+                                                {com.dateCommented && (
+                                                    <span className="text-[12px] text-gray-500">
+                                                        {new Date(com.dateCommented).toLocaleDateString("ru-RU", {
+                                                            day: "numeric",
+                                                            month: "long"
+                                                        })}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
-
+                                <hr className="border-gray-200 py-2" />
                                 {/* ❤️ Лайки */}
-                                <div className="flex flex-col">
-                                    <div className="flex gap-4 font-semibold">
-                                        <h1
-                                            onClick={() => {
-                                                if (!likesToggle) {
-                                                    setLikes((prev) => prev + 1);
-                                                    setLikesToggle(true);
+                                <div className="flex flex-col gap-2">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex gap-4 font-semibold">
+                                            <h1
+                                                onClick={() => {
                                                     postLike(postId);
-                                                } else {
-                                                    setLikes((prev) => prev - 1);
-                                                    setLikesToggle(false);
-                                                }
-                                            }}
-                                        >
-                                            {!likesToggle ? emptyLike : heartIcon}
-                                        </h1>
-                                        {/* <h1>{commentIcon}</h1> */}
-                                        <h1>{sendIcon}</h1>
+                                                    setLiked(prev => !prev);
+                                                    setLikes(prev => prev + (liked ? -1 : 1));
+                                                }}
+                                            >
+                                                {liked ? heartIcon : emptyLike}
+                                            </h1>
+                                            <h1>{commentIcon}</h1>
+                                            <h1>{sendIcon}</h1>
+                                        </div>
+                                        <h1>{emptySaveIcon}</h1>
                                     </div>
                                     <div className="flex flex-col">
                                         <h1>Отметки нравится: {likes}</h1>
-                                        <span>1 августа</span>
+                                        {published && (
+                                            <span className="text-[12px] text-gray-600">
+                                                {published.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}
+                                            </span>
+                                        )}
                                     </div>
                                     <hr className="border-gray-300" />
                                     <div className="flex items-center w-full justify-between">
                                         <div className="relative w-full flex items-center">
-                                            <span className="absolute">{emojiIcon}</span>
-                                            <input type="text" className="w-full outline-none p-[10px] pl-[30px]" placeholder="Добавьте комментарии" />
+                                            <span
+                                                className="absolute cursor-pointer"
+                                                onClick={() => setShowPicker((prev) => !prev)}
+                                            >
+                                                {emojiIcon}
+                                            </span>
+                                            <input
+                                                type="text"
+                                                value={text}
+                                                onChange={(e) => setText(e.target.value)}
+                                                className="w-full outline-none p-[10px] pl-[30px] rounded"
+                                                placeholder="Добавьте комментарий"
+                                            />
+                                            {showPicker && isClient && (
+                                                <div className="absolute bottom-12 left-0 z-50">
+                                                    <EmojiPicker
+                                                        onEmojiClick={(emoji) => setText((prev) => prev + emoji.emoji)}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
-                                        <button className="text-blue-500">Опубликовать</button>
+                                        <button
+                                            disabled={text.length === 0}
+                                            className={`${text.length > 0 ? "text-blue-500" : "text-blue-500 opacity-50"}`}
+                                            onClick={async () => {
+                                                if (!text.trim()) return;
+                                                await addComment(postId, text);
+                                                setText(""); // очищаем поле после добавления
+                                                // обновляем локальный комментарий в модалке
+                                                setCommentPost((prev) => ({
+                                                    ...prev,
+                                                    comments: prev.comments ? [...prev.comments, { comment: text, userName: "Вы", userImage: UserIcon, dateCommented: new Date() }] : [{ comment: text, userName: "Вы", userImage: null, dateCommented: new Date() }]
+                                                }));
+                                                commentsRef.current?.scrollTo({ top: commentsRef.current.scrollHeight, behavior: "smooth" });
+                                            }}
+                                        >
+                                            Опубликовать
+                                        </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <button className="absolute top-[20px] text-white right-[20px] z-50" onClick={() => setInfoModal(false)}>
+                        <button className="absolute lg:flex hidden top-[20px] text-white right-[20px] z-50" onClick={() => setInfoModal(false)}>
                             {cancelIcon}
                         </button>
                     </div>
                 </div>
-            )}
+            )
+            }
 
             {/* Сетка постов */}
             <div className="grid grid-cols-3 gap-[9px] p-2">
@@ -174,7 +290,9 @@ export default function Explore() {
                             )}
 
                             <div className="absolute inset-0 hidden group-hover:flex items-center justify-center gap-4 z-10 text-white font-semibold">
-                                <h1 className="flex items-center gap-[10px]">{heartIcon} {post.postLikeCount}</h1>
+                                <h1 className="flex items-center gap-[10px]">
+                                    {post.postLike ? heartIcon : emptyLike} {post.postLikeCount}
+                                </h1>
                                 <h1 className="flex items-center gap-[10px]">{commentIcon} {post.commentCount}</h1>
                             </div>
                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/60 transition" />
@@ -182,6 +300,6 @@ export default function Explore() {
                     );
                 })}
             </div>
-        </div>
+        </div >
     );
 }
