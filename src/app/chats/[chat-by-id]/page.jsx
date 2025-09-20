@@ -17,9 +17,6 @@ import InstagramVideo from "@/components/pages/chats/InstagramVideo";
 import { useChatStore } from "@/store/pages/chat/pages/chat-by-id/chatbyid";
 import { Skeleton } from "@mui/material";
 import Link from "next/link";
-import { io } from "socket.io-client";
-
-const socket = io("http://37.27.29.18:8003");
 
 function isSingleEmoji(text) {
   if (!text) return false;
@@ -48,73 +45,7 @@ export default function ChatById({ params }) {
   const [mediaRecorder, setMediaRecorder] = useState(null);
   const [hoveredMessage, setHoveredMessage] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
-
-  const [peerConnection, setPeerConnection] = useState(null);
-  const [remoteAudio, setRemoteAudio] = useState(null);
-
-  const startCall = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const pc = new RTCPeerConnection();
-      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-
-      pc.ontrack = (event) => {
-        const audio = new Audio();
-        audio.srcObject = event.streams[0];
-        audio.autoplay = true;
-        setRemoteAudio(audio);
-      };
-
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-
-      socket.emit("call-user", { offer, to: chatById[0].userId });
-
-      setPeerConnection(pc);
-    } catch (err) {
-      alert("Не удалось получить доступ к микрофону.");
-    }
-  };
-
-  const stopCall = () => {
-    peerConnection?.close();
-    setPeerConnection(null);
-    remoteAudio?.pause();
-  };
-
-  useEffect(() => {
-    socket.on("call-made", async (data) => {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const pc = new RTCPeerConnection();
-      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-
-      pc.ontrack = (event) => {
-        const audio = new Audio();
-        audio.srcObject = event.streams[0];
-        audio.autoplay = true;
-        setRemoteAudio(audio);
-      };
-
-      await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-
-      socket.emit("make-answer", { answer, to: data.from });
-
-      setPeerConnection(pc);
-    });
-
-    socket.on("answer-made", async (data) => {
-      await peerConnection?.setRemoteDescription(
-        new RTCSessionDescription(data.answer)
-      );
-    });
-
-    return () => {
-      socket.off("call-made");
-      socket.off("answer-made");
-    };
-  }, [peerConnection]);
+  const [call, setCall] = useState(false);
 
   const startRecording = async () => {
     try {
@@ -242,20 +173,61 @@ export default function ChatById({ params }) {
         </div>
 
         <div className="flex gap-2">
-          {peerConnection ? (
-            <button
-              onClick={stopCall}
-              className="p-2 hover:bg-red-100 rounded-full transition text-red-600"
-            >
-              End Call
-            </button>
-          ) : (
-            <button
-              onClick={startCall}
-              className="p-2 hover:bg-gray-100 rounded-full transition"
-            >
-              <Phone />
-            </button>
+          <button
+            onClick={() => {
+              setCall(!call);
+            }}
+            className="p-2 hover:bg-gray-100 rounded-full transition"
+          >
+            <Phone />
+          </button>
+          {call && (
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-50">
+              <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 w-80 shadow-2xl flex flex-col items-center animate-fade-in">
+                <div className="relative">
+                  <div className="absolute inset-0 rounded-full bg-pink-500/30 animate-ping"></div>
+                  <img
+                    src={
+                      chatById
+                        ?.filter((el) => el.userName !== profile?.userName)
+                        .at(0)?.userImage
+                        ? `http://37.27.29.18:8003/images/${
+                            chatById
+                              .filter((el) => el.userName !== profile?.userName)
+                              .at(0)?.userImage
+                          }`
+                        : "/imgdef.jpg"
+                    }
+                    alt="User Avatar"
+                    className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-xl relative z-10"
+                  />
+                </div>
+
+                <h2 className="mt-5 text-2xl font-bold text-white drop-shadow-md">
+                  {
+                    chatById
+                      ?.filter((el) => el.userName !== profile?.userName)
+                      .at(0)?.userName
+                  }
+                </h2>
+                <p className="text-gray-200 text-sm mt-1 tracking-wide">
+                  Calling...
+                </p>
+
+                <div className="flex gap-8 mt-[10px]">
+                  <button
+                    onClick={() => setCall(false)}
+                    className="bg-red-500 hover:bg-red-600 text-white w-16 h-16 rounded-full flex items-center justify-center shadow-lg active:scale-90 transition"
+                  >
+                    <Phone className="rotate-135" size={28} />
+                  </button>
+                </div>
+
+                <audio autoPlay loop>
+                  <source src="/phonee.mp3" type="audio/mp3" />
+                </audio>
+              </div>
+            </div>
           )}
         </div>
       </div>
