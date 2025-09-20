@@ -7,7 +7,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
   const [progress, setProgress] = useState(0)
   const timerRef = useRef(null)
 
-  // ✅ установить индекс по id при монтировании
+  // Установить индекс по id при монтировании
   useEffect(() => {
     if (id) {
       const startIndex = data.findIndex((user) => user.userId === id)
@@ -71,11 +71,11 @@ const StoriesViewer = ({ data, onClose, id }) => {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/90 flex flex-col items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black/90 dark:bg-gray-900 flex flex-col items-center justify-center z-50">
       {/* Закрыть */}
       <button
         onClick={onClose}
-        className="absolute top-4 right-4 text-white text-3xl z-50"
+        className="absolute top-4 right-4 text-white dark:text-gray-200 text-3xl z-50"
       >
         ×
       </button>
@@ -86,7 +86,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
         {currentStoryIndex > 0 && (
           <div
             onClick={prevStory}
-            className="w-[150px] sm:w-[200px] md:w-[250px] relative h-[250px] sm:h-[300px] md:h-[400px] bg-black/50 rounded-xl overflow-hidden cursor-pointer opacity-70 hover:opacity-100 transition-all"
+            className="w-[150px] sm:w-[200px] md:w-[250px] relative h-[250px] sm:h-[300px] md:h-[400px] bg-black/50 dark:bg-gray-800 rounded-xl overflow-hidden cursor-pointer opacity-70 hover:opacity-100 transition-all"
           >
             <div className="absolute top-[40%] right-[20%] flex items-center gap-2 px-2 py-1 bg-gradient-to-b z-20 rounded">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border border-white">
@@ -96,7 +96,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
                   className="w-full h-full object-cover border-2 border-red-500"
                 />
               </div>
-              <span className="text-xs sm:text-sm font-medium text-white bg-black p-[2px] rounded">
+              <span className="text-xs sm:text-sm font-medium text-white dark:text-gray-200 bg-black/60 dark:bg-gray-700 p-[2px] rounded">
                 {data[currentStoryIndex - 1]?.userName.slice(0, 4) + '...'}
               </span>
             </div>
@@ -109,13 +109,13 @@ const StoriesViewer = ({ data, onClose, id }) => {
         )}
 
         {/* Центральная история */}
-        <div className="relative w-[300px] sm:w-[350px] md:w-[400px] h-[450px] sm:h-[550px] md:h-[650px] bg-black/50 rounded-xl overflow-hidden shadow-2xl flex flex-col">
+        <div className="relative w-[300px] sm:w-[350px] md:w-[400px] h-[450px] sm:h-[550px] md:h-[650px] bg-black/50 dark:bg-gray-800 rounded-xl overflow-hidden shadow-2xl flex flex-col">
           {/* Прогресс-бары */}
           <div className="absolute top-2 left-0 right-0 flex gap-1 px-3 z-30">
             {currentStory?.stories.map((_, idx) => (
-              <div key={idx} className="flex-1 bg-gray-700 rounded-full overflow-hidden">
+              <div key={idx} className="flex-1 bg-gray-700 dark:bg-gray-600 rounded-full overflow-hidden">
                 <div
-                  className="h-1 bg-white transition-all"
+                  className="h-1 bg-white dark:bg-gray-200 transition-all"
                   style={{
                     width:
                       idx < currentMediaIndex
@@ -130,7 +130,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
           </div>
 
           {/* Шапка */}
-          <div className="absolute top-0 left-0 right-0 flex items-center gap-2 px-3 py-2 bg-gradient-to-b from-black/60 to-transparent z-20">
+          <div className="absolute top-0 left-0 right-0 flex items-center gap-2 px-3 py-2 bg-gradient-to-b from-black/60 dark:from-gray-900/60 to-transparent z-20">
             <div className="w-8 h-8 rounded-full overflow-hidden border border-white">
               <img
                 src={`${API_IMAGE}/${currentStory?.userImage}`}
@@ -138,7 +138,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
                 className="w-full h-full object-cover"
               />
             </div>
-            <span className="text-sm font-medium text-white">{currentStory?.userName}</span>
+            <span className="text-sm font-medium text-white dark:text-gray-200">{currentStory?.userName}</span>
           </div>
 
           {/* Сторис медиа */}
@@ -150,7 +150,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
                 className="w-full h-full object-contain"
               />
             ) : (
-              <p className="text-gray-400">Нет медиа</p>
+              <p className="text-gray-400 dark:text-gray-300">Нет медиа</p>
             )}
 
             {/* Навигация кликом */}
@@ -169,7 +169,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
         {currentStoryIndex < data.length - 1 && (
           <div
             onClick={nextStory}
-            className="w-[150px] sm:w-[200px] md:w-[250px] relative h-[250px] sm:h-[300px] md:h-[400px] bg-gray-900 rounded-xl overflow-hidden cursor-pointer opacity-70 hover:opacity-100 transition-all"
+            className="w-[150px] sm:w-[200px] md:w-[250px] relative h-[250px] sm:h-[300px] md:h-[400px] bg-black/50 dark:bg-gray-800 rounded-xl overflow-hidden cursor-pointer opacity-70 hover:opacity-100 transition-all"
           >
             <div className="absolute top-[40%] right-[20%] flex items-center gap-2 px-2 py-1 bg-gradient-to-b z-20 rounded">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden border border-white">
@@ -179,7 +179,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
                   className="w-full h-full object-cover border-2 border-red-500"
                 />
               </div>
-              <span className="text-xs sm:text-sm font-medium text-white bg-black p-[2px] rounded">
+              <span className="text-xs sm:text-sm font-medium text-white dark:text-gray-200 bg-black/60 dark:bg-gray-700 p-[2px] rounded">
                 {data[currentStoryIndex + 1]?.userName.slice(0, 4) + '...'}
               </span>
             </div>
@@ -209,10 +209,10 @@ const StoriesViewer = ({ data, onClose, id }) => {
               <img
                 src={`${API_IMAGE}/${user.userImage}`}
                 alt={user.userName}
-                className="w-full h-full rounded-full object-cover border-2 border-black"
+                className="w-full h-full rounded-full object-cover border-2 border-black dark:border-gray-800"
               />
             </div>
-            <span className="mt-1 text-[10px] sm:text-xs text-white">{user.userName}</span>
+            <span className="mt-1 text-[10px] sm:text-xs text-white dark:text-gray-200">{user.userName}</span>
           </div>
         ))}
       </div>

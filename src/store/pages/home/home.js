@@ -8,8 +8,7 @@ const usePostStore = create((set, get) => ({
 	loading: false,
 	error: null,
 	users: [],
-	stories:[],
-	
+	stories: [],
 
 	// 👇 Добавляем глобальное состояние — какой пост сейчас играет
 	currentlyPlayingPostId: null,
@@ -76,25 +75,40 @@ const usePostStore = create((set, get) => ({
 	fetchPosts: async () => {
 		set({ loading: true, error: null })
 		try {
-			const response = await axiosRequest.get(	`/Post/get-posts`)
-		
+			const response2 = await axiosRequest.get(
+				`/Post/get-posts?UserId=${
+					JSON.parse(atob(localStorage.getItem('access_token')?.split('.')[1]))
+						?.sid
+				}`
+			)
+			const filteredPosts2 = response2.data.data.filter(
+				el => el.userImage != '' && el.userImage != null
+			)
+			if (filteredPosts2.length <= 1) {
+				const response = await axiosRequest.get(
+					`/Post/get-posts?PageSize=50`
+				)
+				const filteredPosts = response.data.data.filter(
+					el => el.userImage != '' && el.userImage != null
+				)
+				console.log('no')
 
-			// `/Post/get-posts?UserId=${
-			// 	JSON.parse(atob(localStorage.getItem('access_token')?.split('.')[1]))
-			// 		?.sid
-			// }`
-			set({ posts: response.data.data, loading: false })
+				set({ posts: filteredPosts, loading: false })
+			} else {
+				
+				// set({ posts: filteredPosts, loading: false })
+			}
 		} catch (err) {
 			set({ error: 'Ошибка загрузки постов', loading: false })
 		}
 	},
-		fetchStories: async () => {
+	fetchStories: async () => {
 		set({ loading: true, error: null })
 		try {
-			const response = await axiosRequest.get(	`/Story/get-stories`)
-		
-const filtered = 	response.data.filter(el=>el.stories.length!=0)		
-			
+			const response = await axiosRequest.get(`/Story/get-stories`)
+
+			const filtered = response.data.filter(el => el.stories.length != 0)
+
 			set({ stories: filtered, loading: false })
 		} catch (err) {
 			set({ error: 'Ошибка загрузки постов', loading: false })
@@ -132,44 +146,44 @@ const filtered = 	response.data.filter(el=>el.stories.length!=0)
 	},
 
 	addComment: async comment => {
-	const sid = JSON.parse(
-		atob(localStorage.getItem('access_token')?.split('.')[1])
-	)?.sid;
+		const sid = JSON.parse(
+			atob(localStorage.getItem('access_token')?.split('.')[1])
+		)?.sid
 
-	const newComment = {
-		postCommentId: Date.now(), // или crypto.randomUUID()
-		userId: sid,
-		userName: JSON.parse(
-		atob(localStorage.getItem('access_token')?.split('.')[1])
-	)?.name,
-		userImage: 'bfc78865-5de7-449c-8f06-a030a721dc3b.png',
-		dateCommented: new Date().toISOString(), // текущая дата
-		comment: comment.comment,
-	};
+		const newComment = {
+			postCommentId: Date.now(), // или crypto.randomUUID()
+			userId: sid,
+			userName: JSON.parse(
+				atob(localStorage.getItem('access_token')?.split('.')[1])
+			)?.name,
+			userImage: 'bfc78865-5de7-449c-8f06-a030a721dc3b.png',
+			dateCommented: new Date().toISOString(), // текущая дата
+			comment: comment.comment,
+		}
 
-	set(state => ({
-		posts: state.posts.map(post =>
-			post.postId === comment.postId
-				? {
-						...post,
-						comments: [ newComment,...(post.comments || [])],
-						commentCount:post.commentCount=post.commentCount+1
-				  }
-				: post
-		),
-	}));
+		set(state => ({
+			posts: state.posts.map(post =>
+				post.postId === comment.postId
+					? {
+							...post,
+							comments: [newComment, ...(post.comments || [])],
+							commentCount: (post.commentCount = post.commentCount + 1),
+					  }
+					: post
+			),
+		}))
 
-	console.log(newComment);
+		console.log(newComment)
 
-	try {
-		await axiosRequest.post('/Post/add-comment', comment);
-		// set({ loading: false })
-		// await get().fetchPosts()
-	} catch (err) {
-		set({ error: 'Ошибка загрузки постов', loading: false });
-		// Опционально: откатить optimistic update
-	}
-},
+		try {
+			await axiosRequest.post('/Post/add-comment', comment)
+			// set({ loading: false })
+			// await get().fetchPosts()
+		} catch (err) {
+			set({ error: 'Ошибка загрузки постов', loading: false })
+			// Опционально: откатить optimistic update
+		}
+	},
 	followToUser: async (userId, isSubscriber) => {
 		// set({ loading: true, error: null })
 

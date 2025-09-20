@@ -20,7 +20,6 @@ export default function useDarkSide() {
       root.classList.remove(colorTheme);
       root.classList.add(theme);
 
-      // Save the theme to localStorage
       localStorage.setItem("theme", theme);
     }
   }, [theme, colorTheme]);
