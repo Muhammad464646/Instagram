@@ -68,11 +68,29 @@ export const useUserStore = create((set) => ({
       console.error(error);
     }
   },
+  DeleteHystoryMobile: async (id) => {
+    set({ loading: true, error: null })
+    try {
+      await axiosRequest.delete(`http://37.27.29.18:8003/User/delete-search-history?id=${id}`)
+      await useUserStore.getState().GetHystoryMobile()
+    } catch (error) {
+      console.error(error);
+    }
+  },
   DeleteHystoryAll: async () => {
     set({ loading: true, error: null })
     try {
       await axiosRequest.delete(`http://37.27.29.18:8003/User/delete-user-search-histories`)
       await useUserStore.getState().GetHystory()
+    } catch (error) {
+      console.error(error);
+    }
+  },
+  DeleteHystoryAllMobile: async () => {
+    set({ loading: true, error: null })
+    try {
+      await axiosRequest.delete(`http://37.27.29.18:8003/User/delete-search-histories`)
+      await useUserStore.getState().GetHystoryMobile()
     } catch (error) {
       console.error(error);
     }
