@@ -1,6 +1,6 @@
 "use client";
 import { useChatStore } from "@/store/pages/chat/chat";
-// import { useChatStore2 } from "@/store/pages/chat/chatbyid";
+import { useChatStore2 } from "@/store/pages/chat/chatbyid";
 import { useEffect, useState } from "react";
 
 const ShareModal = ({ postid }) => {
@@ -39,11 +39,9 @@ const ShareModal = ({ postid }) => {
 
   return (
     <>
-      {/* Main Share Modal */}
       {isOpen && (
         <div className="fixed inset-0 backdrop-blur-md bg-opacity-50 z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-black rounded-xl max-w-md w-full max-h-[70vh] overflow-hidden shadow-2xl">
-            {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
               <button
                 onClick={closeModals}
@@ -54,7 +52,6 @@ const ShareModal = ({ postid }) => {
               <h2 className="font-semibold text-sm dark:text-white">Поделиться</h2>
             </div>
 
-            {/* Search Bar */}
             <div className="p-4">
               <div className="relative">
                 <input
@@ -81,7 +78,6 @@ const ShareModal = ({ postid }) => {
               </div>
             </div>
 
-            {/* Friends Grid */}
             <div className="px-4 pb-4 max-h-60 overflow-y-auto">
               <div className="grid grid-cols-3 gap-4">
                 {filteredChats.map((chat, index) => {
@@ -122,7 +118,6 @@ const ShareModal = ({ postid }) => {
               </div>
             </div>
 
-            {/* Share Buttons */}
             <div className="flex flex-wrap justify-around p-4 border-t border-gray-200 dark:border-gray-700">
               {[
                 { label: "Копировать ссылку", icon: "🔗" },
@@ -147,7 +142,6 @@ const ShareModal = ({ postid }) => {
         </div>
       )}
 
-      {/* Success Modal */}
       {successModalOpen && (
         <div className="fixed inset-0 backdrop-blur-md bg-opacity-50 z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-black rounded-xl max-w-sm w-full p-6 text-center shadow-2xl animate-fadeIn">

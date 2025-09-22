@@ -2,8 +2,9 @@ import React, { useRef, useState } from "react";
 import Picker from "emoji-picker-react";
 import Image from "next/image";
 import "./stylle.css";
+import { useData } from "@/store/pages/reels/reels";
+import Link from "next/link";
 const ComentModal = ({ post, onClose }) => {
-  const [value, setValue] = useState("");
   const [showPicker, setShowPicker] = useState(false);
   const inputRef = useRef(null);
 
@@ -12,10 +13,40 @@ const ComentModal = ({ post, onClose }) => {
     inputRef.current.focus();
   };
 
-  
+  const handleClick = (id) => {
+    setLikedComments((prev) => ({
+      ...prev,
+      [id]: !prev[id], // переключаем лайк
+    }));
+  };
+
+  ////////////////////////////////////////
+  const [value, setValue] = useState("");
+  const [comments, setComments] = useState(post.comments || []);
+  const [likedComments, setLikedComments] = useState({});
+  const { AddComment, DeleteCommet } = useData();
+
+  const handleSendComment = () => {
+    if (!value.trim()) return;
+    const newComment = {
+      postCommentId: Date.now(),
+      userId: post.userId,
+      userName: JSON.parse(
+        atob(localStorage.getItem("access_token")?.split(".")[1])
+      )?.name,
+      userImage: post.userImage,
+      dateCommented: new Date().toISOString(),
+      comment: value,
+    };
+    setComments((prev) => [...prev, newComment]);
+    AddComment({ postId: post.postId, comment: value });
+
+    setValue("");
+  };
+
   return (
-    <div className="w-[350px] absolute shadow-md right-[15px] px-[30px] py-[10px] rounded-[5px] bottom-[300px]">
-      <div className="flex items-center h-[40px] gap-[55px]">
+    <div className="w-[100%] md:w-[350px] bg-[#000000] md:bg-[white] z-[20] absolute shadow-md md:right-[15px] px-[30px] py-[10px] rounded-[10px] md:rounded-[5px] bottom-[52px] md:bottom-[300px]">
+      <div className="flex items-center h-[40px] gap-[55px] text-white md:text-black">
         <button onClick={onClose}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -35,36 +66,86 @@ const ComentModal = ({ post, onClose }) => {
         <h1 className="text-[18px] font-bold">Комментарии</h1>
       </div>
       <div className="comments-list flex flex-col py-[30px] gap-[20px] max-h-[350px] overflow-scroll">
-        {post?.comments?.length > 0 ? (
-          post.comments.map((comment) => (
+        {comments?.length > 0 ? (
+          comments.map((comment) => (
             <div
               key={comment.postCommentId}
-              className="flex items-center gap-2"
+              className="flex items-center justify-between"
             >
-              <div className="w-[35px] h-[35px] rounded-full overflow-hidden">
-                <Image
-                  width={100}
-                  height={100}
-                  src={
-                    comment.userImage
-                      ? `http://37.27.29.18:8003/images/${comment.userImage}`
-                      : "/image.png"
+              <div className="flex gap-[10px]">
+                <div className="w-[35px] h-[35px] rounded-full overflow-hidden">
+                  <Image
+                    width={100}
+                    height={100}
+                    src={
+                      comment.userImage
+                        ? `http://37.27.29.18:8003/images/${comment.userImage}`
+                        : "/image.png"
+                    }
+                    alt={comment.userName}
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <Link href={`/profile/${comment.userId}`}>
+                    <p className="font-semibold  text-white md:text-black">
+                      {comment.userName}
+                    </p>
+                  </Link>
+                  <h1 className="w-[150px] text-white md:text-black">
+                    {comment.comment}
+                  </h1>
+                  {/* <button onClick={() => DeleteCommet(comment.postCommentId,)}>
+                    delete
+                  </button> */}
+                </div>
+              </div>
+              <button
+                onClick={() => handleClick(comment.postCommentId)}
+                aria-pressed={likedComments[comment.postCommentId] || false}
+                className="focus:outline-none"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 48 48"
+                  fill={
+                    likedComments[comment.postCommentId] ? "#ff2929" : "none"
                   }
-                  alt={comment.userName}
-                  className="w-full h-full object-cover rounded-full"
-                />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-semibold">{comment.userName}</span>
-                <span className="text-sm text-gray-500">{comment.comment}</span>
-              </div>
+                  stroke={
+                    likedComments[comment.postCommentId] ? "#ff2929" : "gray"
+                  }
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-[15px] h-[15px] cursor-pointer"
+                >
+                  <path d="M34.6 6.1c-4.5 0-6.7 3-8.6 5.4-1.9-2.4-4.1-5.4-8.6-5.4-5.7 0-10.4 5.1-10.4 11.4 0 7.8 7.5 13.1 18.8 22.4l1.2 1 1.2-1c11.3-9.3 18.8-14.6 18.8-22.4 0-6.3-4.7-11.4-10.4-11.4z" />
+                </svg>
+
+                <style jsx>{`
+                  @keyframes likePulse {
+                    0% {
+                      transform: scale(1);
+                    }
+                    50% {
+                      transform: scale(1.3);
+                    }
+                    100% {
+                      transform: scale(1);
+                    }
+                  }
+                  .animate-like {
+                    animation: likePulse 300ms ease forwards;
+                  }
+                `}</style>
+              </button>
             </div>
           ))
         ) : (
           <h1 className="text-center text-gray-400">Нет комментариев</h1>
         )}
       </div>
-      <div className="h-[43px] border-[1px] border-[#dbdbdb] bg-[#f0f0f0] rounded-[50px] flex justify-between items-center p-[4px]">
+      <div className="h-[43px] border-[1px] bg-[gray] md:border-[#dbdbdb] md:bg-[#f0f0f0] rounded-[50px] flex justify-between items-center p-[4px]">
         <div className="h-[100%] w-[33px] bg-amber-800 rounded-full">
           <Image
             width={100}
@@ -75,6 +156,7 @@ const ComentModal = ({ post, onClose }) => {
                 : "/image.png"
             }
             className="w-[100%] h-[100%] rounded-full"
+            alt=""
           />
         </div>
         <input
@@ -82,10 +164,11 @@ const ComentModal = ({ post, onClose }) => {
           type="text"
           value={value}
           onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSendComment()}
           placeholder="Добавьте комментарий..."
-          className="flex-1 px-3 py-2 text-[16px] bg-transparent outline-none"
+          className="flex-1 px-3 py-2 text-[12px] bg-transparent outline-none"
         />
-        <button>
+        <button onClick={handleSendComment} className="text-[blue]">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -104,7 +187,7 @@ const ComentModal = ({ post, onClose }) => {
 
         <button
           onClick={() => setShowPicker(!showPicker)}
-          className="emojiBtn text-[gray] mr-[5px]"
+          className="emojiBtn text-[#bdbdbd] md:text-[gray] mr-[5px]"
         >
           <svg
             aria-label="Смайлик"

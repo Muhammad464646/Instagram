@@ -8,10 +8,9 @@ import { useEffect, useState } from 'react'
 const UserRecommendations = () => {
   const { users, fetchUsers, followToUser } = usePostStore()
   const [isFetching, setIsFetching] = useState(false)
-  const filteredUsers = users.filter(el => el.avatar != '' && el.avatar != null)
-  const [getAllUser, setGetAllUser] = useState(15)
+  const filteredUsers = users
+  const [getAllUser, setGetAllUser] = useState(10)
 
-  // Загружаем пользователей при монтировании
   useEffect(() => {	
     setIsFetching(true)
     fetchUsers(getAllUser).finally(() => setIsFetching(false))
@@ -22,7 +21,6 @@ const UserRecommendations = () => {
 
   return (
     <div className='border-b border-gray-200 dark:border-gray-700 p-4 max-sm:p-0 mt-[30px] bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200'>
-      {/* Header */}
       <div className='flex items-center justify-between mb-4'>
         <h3 className='font-semibold text-xl'>Рекомендации для вас</h3>
         <button
@@ -33,7 +31,6 @@ const UserRecommendations = () => {
         </button>
       </div>
 
-      {/* Users List */}
       {isFetching ? (
         <div className='animate-pulse space-y-3'>
           {[...Array(15)].map((_, i) => (
@@ -52,7 +49,7 @@ const UserRecommendations = () => {
           {filteredUsers.map(user => (
             <div key={user.id} className='flex items-center space-x-3'>
               <img
-                src={API_IMAGE + '/' + user.avatar}
+                src={user.avatar==''||user.avatar==null?"https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png":`${API_IMAGE}/${user.avatar}`}
                 alt={user.userName}
                 width={40}
                 height={40}

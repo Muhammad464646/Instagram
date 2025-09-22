@@ -109,20 +109,30 @@ export const usePosts = create(set => ({
 		}
 	},
 
-	add_post: async payload => {
+	add_post: async (payload, pathname) => {
 		set({ addPostLoading: true })
 		try {
-			const { data } = await axios.post(
-				'http://37.27.29.18:8003/Post/add-post',
-				payload,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-						'Content-Type': 'multipart/form-data',
-					},
-				}
-			)
-			return data
+			await axios.post('http://37.27.29.18:8003/Post/add-post', payload, {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					'Content-Type': 'multipart/form-data',
+				},
+			})
+			if (
+				pathname === '/profile' ||
+				pathname === '/profile/posts' ||
+				pathname === '/profile/saved'
+			) {
+				const { data } = await axios.get(
+					'http://37.27.29.18:8003/Post/get-my-posts',
+					{
+						headers: {
+							Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+						},
+					}
+				)
+				set({ data })
+			}
 		} finally {
 			set({ addPostLoading: false })
 		}
