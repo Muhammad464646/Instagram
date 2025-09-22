@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axiosRequest from '@/lib/axiosRequest'
 import { create } from 'zustand'
 
 export const useProfiles = create(set => ({
@@ -9,13 +9,8 @@ export const useProfiles = create(set => ({
 	getMyProfile: async () => {
 		set({ getMyProfileLoading: true })
 		try {
-			const { data } = await axios.get(
-				'http://37.27.29.18:8003/UserProfile/get-my-profile',
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			const { data } = await axiosRequest.get(
+				'http://37.27.29.18:8003/UserProfile/get-my-profile'
 			)
 			set({ data: data.data })
 		} finally {
@@ -26,13 +21,8 @@ export const useProfiles = create(set => ({
 	getUserProfile: async id => {
 		set({ getUserProfileLoading: true })
 		try {
-			const { data } = await axios.get(
-				'http://37.27.29.18:8003/UserProfile/get-user-profile-by-id?id=' + id,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			const { data } = await axiosRequest.get(
+				'http://37.27.29.18:8003/UserProfile/get-user-profile-by-id?id=' + id
 			)
 			set({ data: data.data })
 		} finally {
@@ -57,13 +47,8 @@ export const usePosts = create(set => ({
 	get_my_Posts: async () => {
 		set({ getMyPostsLoading: true })
 		try {
-			const { data } = await axios.get(
-				'http://37.27.29.18:8003/Post/get-my-posts',
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			const { data } = await axiosRequest.get(
+				'http://37.27.29.18:8003/Post/get-my-posts'
 			)
 			set({ data })
 		} finally {
@@ -74,13 +59,8 @@ export const usePosts = create(set => ({
 	get_other_Posts: async id => {
 		set({ getOtherPostsLoading: true })
 		try {
-			const { data } = await axios.get(
-				`http://37.27.29.18:8003/Post/get-posts?UserId=${id}`,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			const { data } = await axiosRequest.get(
+				`http://37.27.29.18:8003/Post/get-posts?UserId=${id}`
 			)
 			set({ data: data.data })
 		} finally {
@@ -88,54 +68,13 @@ export const usePosts = create(set => ({
 		}
 	},
 
-	get_following_Posts: async ({
-		UserId,
-		PageNumber = 1,
-		PageSize = 10,
-	} = {}) => {
-		set({ getFollowingPostsLoading: true })
-		try {
-			const { data } = await axios.get(
-				`http://37.27.29.18:8003/Post/get-following-post?UserId=${UserId}&PageNumber=${PageNumber}&PageSize=${PageSize}`,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
-			)
-			set({ data: data.data })
-		} finally {
-			set({ getFollowingPostsLoading: false })
-		}
-	},
-
-	add_post: async payload => {
-		set({ addPostLoading: true })
-		try {
-			const { data } = await axios.post(
-				'http://37.27.29.18:8003/Post/add-post',
-				payload,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-						'Content-Type': 'multipart/form-data',
-					},
-				}
-			)
-			return data
-		} finally {
-			set({ addPostLoading: false })
-		}
-	},
-
 	delete_post: async id => {
 		set({ deletePostLoading: true })
 		try {
-			await axios.delete(`http://37.27.29.18:8003/Post/delete-post?id=${id}`, {
-				headers: {
-					Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-				},
-			})
+			await axiosRequest.delete(
+				`http://37.27.29.18:8003/Post/delete-post?id=${id}`
+			)
+			set(state => ({ data: state.data?.filter(post => post.postId !== id) }))
 		} finally {
 			set({ deletePostLoading: false })
 		}
@@ -144,15 +83,37 @@ export const usePosts = create(set => ({
 	like_post: async postId => {
 		set({ likePostLoading: true })
 		try {
-			await axios.post(
-				`http://37.27.29.18:8003/Post/like-post?postId=${postId}`,
-				{},
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			// 👇 Сначала обновляем локальное состояние
+			set(state => ({
+				data: state.data?.map(post =>
+					post.postId === postId
+						? {
+								...post,
+								postLike: !post.postLike,
+								postLikeCount: post.postLikeCount + (post.postLike ? -1 : 1),
+						  }
+						: post
+				),
+			}))
+
+			// 👇 Потом отправляем запрос
+			await axiosRequest.post(
+				`http://37.27.29.18:8003/Post/like-post?postId=${postId}`
 			)
+		} catch (err) {
+			// 👇 При ошибке — откатываем
+			set(state => ({
+				data: state.data?.map(post =>
+					post.postId === postId
+						? {
+								...post,
+								postLike: !post.postLike, // возвращаем предыдущее значение
+								postLikeCount: post.postLikeCount + (post.postLike ? 1 : -1), // возвращаем предыдущий счётчик
+						  }
+						: post
+				),
+			}))
+			console.error('Ошибка лайка:', err)
 		} finally {
 			set({ likePostLoading: false })
 		}
@@ -161,33 +122,47 @@ export const usePosts = create(set => ({
 	view_post: async postId => {
 		set({ viewPostLoading: true })
 		try {
-			await axios.post(
-				`http://37.27.29.18:8003/Post/view-post?postId=${postId}`,
-				{},
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			await axiosRequest.post(
+				`http://37.27.29.18:8003/Post/view-post?postId=${postId}`
 			)
 		} finally {
 			set({ viewPostLoading: false })
 		}
 	},
 
-	add_comment: async ({ postId, comment }) => {
+	add_comment: async comment => {
+		const sid = JSON.parse(
+			atob(localStorage.getItem('access_token')?.split('.')[1])
+		)
+
+		const newComment = {
+			postCommentId: Date.now(),
+			userId: sid?.sid,
+			userName: JSON.parse(
+				atob(localStorage.getItem('access_token')?.split('.')[1])
+			)?.name,
+			userImage: sid?.sub,
+			dateCommented: new Date().toISOString(),
+			comment: comment.comment,
+		}
+
 		set({ addCommentLoading: true })
 		try {
-			const { data } = await axios.post(
+			await axiosRequest.post(
 				`http://37.27.29.18:8003/Post/add-comment`,
-				{ postId, comment },
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+				comment
 			)
-			return data
+			set(state => ({
+				data: state.data?.map(post =>
+					post.postId === comment.postId
+						? {
+								...post,
+								comments: [...post.comments, newComment],
+								commentCount: post.commentCount + 1,
+						  }
+						: post
+				),
+			}))
 		} finally {
 			set({ addCommentLoading: false })
 		}
@@ -196,13 +171,8 @@ export const usePosts = create(set => ({
 	delete_comment: async commentId => {
 		set({ deleteCommentLoading: true })
 		try {
-			await axios.delete(
-				`http://37.27.29.18:8003/Post/delete-comment?commentId=${commentId}`,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			await axiosRequest.delete(
+				`http://37.27.29.18:8003/Post/delete-comment?commentId=${commentId}`
 			)
 		} finally {
 			set({ deleteCommentLoading: false })
@@ -212,15 +182,30 @@ export const usePosts = create(set => ({
 	add_post_favorite: async postId => {
 		set({ addFavoriteLoading: true })
 		try {
-			await axios.post(
+			// 👇 Сначала обновляем локально
+			set(state => ({
+				data: state.data?.map(post =>
+					post.postId === postId
+						? { ...post, postFavorite: !post.postFavorite }
+						: post
+				),
+			}))
+
+			// 👇 Потом отправляем запрос
+			await axiosRequest.post(
 				`http://37.27.29.18:8003/Post/add-post-favorite`,
-				{ postId },
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+				{ postId }
 			)
+		} catch (err) {
+			// 👇 При ошибке — откатываем
+			set(state => ({
+				data: state.data?.map(post =>
+					post.postId === postId
+						? { ...post, postFavorite: !post.postFavorite }
+						: post
+				),
+			}))
+			console.error('Ошибка сохранения:', err)
 		} finally {
 			set({ addFavoriteLoading: false })
 		}
@@ -241,24 +226,13 @@ export const useMy_Profile = create(set => ({
 			followUserLoading: { ...state.followUserLoading, [id]: true },
 		}))
 		try {
-			await axios.post(
+			await axiosRequest.post(
 				'http://37.27.29.18:8003/FollowingRelationShip/add-following-relation-ship?followingUserId=' +
-					id,
-				{},
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+					id
 			)
-			const { data } = await axios.get(
+			const { data } = await axiosRequest.get(
 				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
-					localStorage.getItem('userID'),
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+					localStorage.getItem('userID')
 			)
 			set({ MYsubscribtions: data?.data })
 		} finally {
@@ -275,23 +249,13 @@ export const useMy_Profile = create(set => ({
 			dontFollowUserLoading: { ...state.dontFollowUserLoading, [id]: true },
 		}))
 		try {
-			await axios.delete(
+			await axiosRequest.delete(
 				'http://37.27.29.18:8003/FollowingRelationShip/delete-following-relation-ship?followingUserId=' +
-					id,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+					id
 			)
-			const { data } = await axios.get(
+			const { data } = await axiosRequest.get(
 				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
-					localStorage.getItem('userID'),
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+					localStorage.getItem('userID')
 			)
 			set({ MYsubscribtions: data?.data })
 		} finally {
@@ -315,19 +279,14 @@ export const useMy_Profile = create(set => ({
 	getSubscribtions: async (pathname, id) => {
 		set({ getSubscribtionsLoading: true })
 		try {
-			const { data } = await axios.get(
+			const { data } = await axiosRequest.get(
 				`http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=${
 					!['/profile/posts', '/profile/saved', '/profile/tagged'].includes(
 						pathname
 					)
 						? id
 						: localStorage.getItem('userID')
-				}`,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+				}`
 			)
 			set({ subscribtions: data?.data })
 		} finally {
@@ -338,15 +297,10 @@ export const useMy_Profile = create(set => ({
 	getMySubscribtions: async () => {
 		set({ getSubscribtionsLoading: true })
 		try {
-			const { data } = await axios.get(
+			const { data } = await axiosRequest.get(
 				`http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=${localStorage.getItem(
 					'userID'
-				)}`,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+				)}`
 			)
 			set({ MYsubscribtions: data?.data })
 		} finally {
@@ -357,19 +311,14 @@ export const useMy_Profile = create(set => ({
 	getSubscribers: async (pathname, id) => {
 		set({ getSubscribersLoading: true })
 		try {
-			const { data } = await axios.get(
+			const { data } = await axiosRequest.get(
 				`http://37.27.29.18:8003/FollowingRelationShip/get-subscribers?UserId=${
 					!['/profile/posts', '/profile/saved', '/profile/tagged'].includes(
 						pathname
 					)
 						? id
 						: localStorage.getItem('userID')
-				}`,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+				}`
 			)
 			set({ subscribers: data?.data })
 		} finally {
@@ -393,13 +342,8 @@ export const useGet_Storyes = create(set => ({
 	get_storyes: async () => {
 		set({ getStoryesLoading: true })
 		try {
-			const { data } = await axios.get(
-				'http://37.27.29.18:8003/Story/get-stories',
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			const { data } = await axiosRequest.get(
+				'http://37.27.29.18:8003/Story/get-stories'
 			)
 			set({ stories: data })
 		} finally {
@@ -409,13 +353,8 @@ export const useGet_Storyes = create(set => ({
 	get_other_storyes: async id => {
 		set({ getOtherStoryesLoading: true })
 		try {
-			const { data } = await axios.get(
-				'http://37.27.29.18:8003/Story/get-user-stories/' + id,
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			const { data } = await axiosRequest.get(
+				'http://37.27.29.18:8003/Story/get-user-stories/' + id
 			)
 			set({ stories: data?.data })
 		} finally {
@@ -431,17 +370,143 @@ export const useFav = create(set => ({
 	getFav: async () => {
 		set({ getFavLoading: true })
 		try {
-			const { data } = await axios.get(
-				'http://37.27.29.18:8003/UserProfile/get-post-favorites?PageSize=1000',
-				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
-				}
+			const { data } = await axiosRequest.get(
+				'http://37.27.29.18:8003/UserProfile/get-post-favorites?PageSize=1000'
 			)
 			set({ favourite: data.data })
 		} finally {
 			set({ getFavLoading: false })
+		}
+	},
+
+	// 👇 Добавляем like_post для favourite
+	like_post: async postId => {
+		set(state => ({
+			favourite: state.favourite?.map(post =>
+				post.postId === postId
+					? {
+							...post,
+							postLike: !post.postLike,
+							postLikeCount: post.postLikeCount + (post.postLike ? -1 : 1),
+					  }
+					: post
+			),
+		}))
+
+		try {
+			await axiosRequest.post(
+				`http://37.27.29.18:8003/Post/like-post?postId=${postId}`
+			)
+		} catch (err) {
+			// Откатываем
+			set(state => ({
+				favourite: state.favourite?.map(post =>
+					post.postId === postId
+						? {
+								...post,
+								postLike: !post.postLike,
+								postLikeCount: post.postLikeCount + (post.postLike ? 1 : -1),
+						  }
+						: post
+				),
+			}))
+			console.error('Ошибка лайка:', err)
+		}
+	},
+
+	// 👇 Добавляем add_comment для favourite
+	add_comment: async ({ comment, postId }) => {
+		const tempComment = {
+			postCommentId: Date.now() + Math.random(),
+			userId: JSON.parse(
+				atob(localStorage.getItem('access_token')?.split('.')[1])
+			)?.sid,
+			userName: JSON.parse(
+				atob(localStorage.getItem('access_token')?.split('.')[1])
+			)?.name,
+			userImage: JSON.parse(
+				atob(localStorage.getItem('access_token')?.split('.')[1])
+			)?.sub,
+			dateCommented: new Date().toISOString(),
+			comment: comment,
+		}
+
+		set(state => ({
+			favourite: state.favourite?.map(post =>
+				post.postId === postId
+					? {
+							...post,
+							comments: [...(post.comments || []), tempComment],
+							commentCount: (post.commentCount || 0) + 1,
+					  }
+					: post
+			),
+		}))
+
+		try {
+			const { serverComment } = await axiosRequest.post(
+				`http://37.27.29.18:8003/Post/add-comment`,
+				{ comment, postId }
+			)
+
+			set(state => ({
+				favourite: state.favourite?.map(post =>
+					post.postId === postId
+						? {
+								...post,
+								comments: post.comments.map(c =>
+									c.postCommentId === tempComment.postCommentId
+										? serverComment
+										: c
+								),
+						  }
+						: post
+				),
+			}))
+		} catch (err) {
+			// Откатываем
+			set(state => ({
+				favourite: state.favourite?.map(post =>
+					post.postId === postId
+						? {
+								...post,
+								comments: post.comments.filter(
+									c => c.postCommentId !== tempComment.postCommentId
+								),
+								commentCount: (post.commentCount || 0) - 1,
+						  }
+						: post
+				),
+			}))
+			console.error('Ошибка добавления комментария:', err)
+		}
+	},
+
+	// 👇 Добавляем add_post_favorite для favourite
+	add_post_favorite: async postId => {
+		set(state => ({
+			favourite: state.favourite?.map(post =>
+				post.postId === postId
+					? { ...post, postFavorite: !post.postFavorite }
+					: post
+			),
+		}))
+
+		try {
+			await axiosRequest.post(
+				`http://37.27.29.18:8003/Post/add-post-favorite`,
+				{ postId }
+			)
+		} catch (err) {
+			// Откатываем
+			set(state => ({
+				favourite: state.favourite?.map(post =>
+					post.postId === postId
+						? { ...post, postFavorite: !post.postFavorite }
+						: post
+				),
+			}))
+			console.error('Ошибка сохранения:', err)
 		}
 	},
 }))
