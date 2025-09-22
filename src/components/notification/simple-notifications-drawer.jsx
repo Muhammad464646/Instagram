@@ -2,24 +2,14 @@
 
 import React, { useEffect, useState } from "react"
 import ReactDOM from "react-dom"
-import {
-  Box,
-  Typography,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
-  Avatar,
-  IconButton,
-  CircularProgress,
-} from "@mui/material"
-import CloseIcon from "@mui/icons-material/Close"
-import { usePosts, useSubscribers } from "@/store/pages/notification/notification"
 import Link from "next/link"
+import { Avatar } from "@mui/material"
+import { useSubscribers } from "@/store/pages/notification/notification"
+import { usePosts } from "@/store/pages/profile/profile/store-profile"
 
 const SimpleNotificationsDrawer = ({ open, onClose }) => {
-  const { data, loading, error, getSubscribers, followToUser } = useSubscribers()
-  const { data: posts, loading: postsLoading, error: postsError, getPosts } = usePosts()
+  const { data: subscribers, loading, error, getSubscribers, followToUser } = useSubscribers()
+  const { data: postsData, get_my_Posts } = usePosts()
 
   const [isMounted, setIsMounted] = useState(open)
   const [isVisible, setIsVisible] = useState(open)
@@ -29,156 +19,161 @@ const SimpleNotificationsDrawer = ({ open, onClose }) => {
       setIsMounted(true)
       setTimeout(() => setIsVisible(true), 20)
       getSubscribers()
+      get_my_Posts()
     } else {
       setIsVisible(false)
       const timeout = setTimeout(() => setIsMounted(false), 300)
       return () => clearTimeout(timeout)
     }
   }, [open])
+
   if (!isMounted) return null
 
-  const renderSection = (title, items) => (
-    <Box key={title} sx={{ mb: 2 }}>
-      <Typography
-        sx={{
-          fontWeight: 600,
-          fontSize: "14px",
-          px: 2,
-          py: 1,
-          color: "#262626",
-          fontFamily: "'Instagram Sans', 'Roboto', sans-serif",
-        }}
-      >
-        {title}
-      </Typography>
-
-      <List disablePadding>
-        {items.map(({ id, userShortInfo }) => (
-
-          <ListItem
-            key={id}
-            sx={{
-              px: 2,
-              py: 1,
-              alignItems: "center",
-              cursor: "pointer",
-              "&:hover": { backgroundColor: "#fafafa" },
-            }}
-            secondaryAction={
-              <button
-                onClick={() =>
-                  followToUser(userShortInfo.userId, userShortInfo.isSubscriber)
-                }
-                className={`px-4 py-[4px] rounded-[8px] font-semibold text-[13px] transition-all active:scale-95 ${userShortInfo.isSubscriber
-                  ? "bg-white border border-[#dbdbdb] text-[#262626] hover:bg-[#fafafa]"
-                  : "bg-[#0095f6] text-white hover:bg-[#1877f2]"
-                  }`}
-              >
-                {userShortInfo.isSubscriber ? "Подписан" : "Подписаться"}
-              </button>
-            }
-          >
-            <Link href={`/profile/${userShortInfo.userId}`}>
-              <ListItemAvatar>
-                <Avatar
-                  src={"http://37.27.29.18:8003/images/" + userShortInfo.userPhoto || "/default-avatar.png"}
-                  alt={userShortInfo.userName}
-                  sx={{ width: 44, height: 44 }}
-                  onClick={onClose} // <- добавляем здесь
-                />
-              </ListItemAvatar>
-            </Link>
-            <Link href={`/profile/${userShortInfo.userId}`}>
-              <ListItemText
-                primary={
-                  <Typography
-                    sx={{ fontSize: "14px", color: "#262626", lineHeight: 1.4 }}
-                    onClick={onClose} // <- и здесь
-                  >
-                    <b className="truncate w-[10%]">{userShortInfo.userName}</b> подписался(-ась) на вас
-                  </Typography>
-                }
-                secondary={
-                  <Typography sx={{ fontSize: "12px", color: "#8e8e8e", mt: 0.5 }} onClick={onClose}>
-                    недавно
-                  </Typography>
-                }
-              />
-            </Link>
-
-          </ListItem>
-        ))}
-      </List>
-    </Box>
-  )
-
-  const drawer = (
-    <Box
-      sx={{
-        position: "fixed",
-        top: 0,
-        left: { xs: 0, sm: 65 },
-        width: { xs: "100%", sm: 400 },
-        height: "100vh",
-        backgroundColor: "#fff",
-        borderRight: "1px solid #dbdbdb",
-        borderLeft: "1px solid #dbdbdb",
-        display: "flex",
-        flexDirection: "column",
-        zIndex: 9999,
-        transform: isVisible ? "translateX(0)" : "translateX(-100%)",
-        transition: "transform 0.3s ease-in-out",
-      }}
-    >
-      <Box
-        sx={{
-          p: 2,
-          borderBottom: "1px solid #dbdbdb",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <Typography
-          sx={{
-            fontWeight: 600,
-            fontSize: "18px",
-            fontFamily: "'Instagram Sans', 'Roboto', sans-serif",
-          }}
-        >
-          Уведомления
-        </Typography>
-        <IconButton size="small" onClick={onClose}>
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </Box>
-
-      <Box sx={{ flexGrow: 1, overflowY: "auto", p: 2 }}>
-        {loading && (
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
-            <CircularProgress size={28} />
-          </Box>
-        )}
-
-        {error && (
-          <Typography sx={{ color: "red", textAlign: "center", mt: 2 }}>
-            {error}
-          </Typography>
-        )}
-
-        {!loading && !error && data.length > 0 && renderSection("Сегодня", data)}
-
-        {!loading && !error && data.length === 0 && (
-          <Typography sx={{ color: "#8e8e8e", textAlign: "center", mt: 4 }}>
-            Пока уведомлений нет
-          </Typography>
-        )}
-      </Box>
-    </Box>
-  )
+  // Helper to format date
+  const formatDate = (dateString) => {
+    const date = new Date(dateString)
+    return date.toLocaleString()
+  }
 
   return typeof window !== "undefined"
-    ? ReactDOM.createPortal(drawer, document.body)
+    ? ReactDOM.createPortal(
+      <div
+        className={`fixed top-0 left-0 sm:left-[65px] h-screen w-full sm:w-[400px] bg-white dark:bg-[#121212] border-r border-gray-200 dark:border-gray-800 z-[9999] flex flex-col transition-transform duration-300 ${isVisible ? "translate-x-0" : "-translate-x-full"
+          }`}
+      >
+        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            Уведомления
+          </h2>
+          <button
+            className="text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white"
+            onClick={onClose}
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4">
+          {loading && (
+            <div className="flex justify-center mt-8">
+              <div className="w-6 h-6 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+          )}
+
+          {error && <p className="text-red-500 text-center mt-4">{error}</p>}
+
+          {/* Уведомления о подписках */}
+          {!loading && !error && subscribers.length > 0 && (
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                На этой неделе
+              </h3>
+
+              {subscribers.map(({ id, userShortInfo }) => (
+                <div
+                  key={id}
+                  className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#1f1f1f]"
+                >
+                  <Link
+                    href={`/profile/${userShortInfo.userId}`}
+                    className="flex items-center gap-3"
+                    onClick={onClose}
+                  >
+                    <Avatar
+                      src={
+                        userShortInfo.userPhoto
+                          ? `http://37.27.29.18:8003/images/${userShortInfo.userPhoto}`
+                          : "/default-avatar.png"
+                      }
+                      alt={userShortInfo.userName}
+                      width={44}
+                      height={44}
+                      className="rounded-full object-cover"
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                        {userShortInfo.userName}
+                      </p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        подписался(-ась) на вас
+                      </p>
+                    </div>
+                  </Link>
+
+                  <button
+                    onClick={() =>
+                      followToUser(userShortInfo.userId, userShortInfo.isSubscriber)
+                    }
+                    className={`px-3 py-1 text-sm rounded-md font-medium active:scale-95 transition ${userShortInfo.isSubscriber
+                        ? "bg-white dark:bg-[#2a2a2a] text-gray-900 dark:text-white border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-[#333]"
+                        : "bg-blue-500 text-white hover:bg-blue-600"
+                      }`}
+                  >
+                    {userShortInfo.isSubscriber ? "Подписан" : "Подписаться"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!loading && !error && postsData?.length > 0 && (
+            <div className="space-y-4 mt-6">
+              <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                Комментарии к вашим постам
+              </h3>
+
+              {postsData.map((post) =>
+                post.comments?.length > 0 ? (
+                  post.comments.map((comment) => (
+                    <div
+                      key={comment.postCommentId}
+                      className="flex items-start justify-between p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#1f1f1f]"
+                    >
+                      <Link
+                        href={`/profile/${comment.userId}`}
+                        className="flex items-start gap-3"
+                        onClick={onClose}
+                      >
+                        <Avatar
+                          src={
+                            comment.userImage
+                              ? `http://37.27.29.18:8003/images/${comment.userImage}`
+                              : "/default-avatar.png"
+                          }
+                          alt={comment.userName}
+                          width={44}
+                          height={44}
+                          className="rounded-full object-cover"
+                        />
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white">
+                            {comment.userName}
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 max-w-[220px] truncate">
+                            {comment.comment}
+                          </p>
+                          <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+                            {formatDate(comment.dateCommented)}
+                          </p>
+                        </div>
+                      </Link>
+                    </div>
+                  ))
+                ) : null
+              )}
+            </div>
+          )}
+
+          {/* Пусто */}
+          {!loading && !error && subscribers.length === 0 && (!postsData || postsData.every(p => !p.comments || p.comments.length === 0)) && (
+            <p className="text-center text-gray-500 dark:text-gray-400 mt-6">
+              Пока уведомлений нет
+            </p>
+          )}
+        </div>
+      </div>,
+      document.body
+    )
     : null
 }
 

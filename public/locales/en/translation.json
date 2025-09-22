@@ -52,5 +52,12 @@
       "noAccount": "Don't have an account? Sign up",
       "download": "Get the app."
     }
+  },
+    "setting": {
+    "russian": "Russian",
+    "tajik": "Tajik",
+    "english": "English",
+    "lang": "Language",
+    "text": "Select your preferred language"
   }
 }

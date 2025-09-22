@@ -1,5 +1,6 @@
 'use client'
 
+
 import { useEffect, useState, useMemo } from 'react'
 import './globals.css'
 import BottomNavigation from '@/components/layout/bottom-navigation/bottom-navigation'
@@ -9,6 +10,7 @@ import { usePathname } from 'next/navigation'
 import TranslatorProvider from '@/components/providers/translator-provider'
 import ThemeWrapper from '@/components/providers/theme-provider'
 import ProtectedRoute from '@/components/layout/protected-route'
+
 
 export default function RootLayout({ children }) {
 	const [windowWidth, setWindowWidth] = useState(0)
@@ -51,6 +53,7 @@ export default function RootLayout({ children }) {
 		return content
 	}
 
+
 	return (
 		<TranslatorProvider>
 			<html lang='en'>
@@ -62,4 +65,5 @@ export default function RootLayout({ children }) {
 			</html>
 		</TranslatorProvider>
 	)
+
 }
