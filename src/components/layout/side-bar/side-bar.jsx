@@ -46,6 +46,7 @@ const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
 )
 
 export default function SideBar({ children }) {
+
   const pathname = usePathname()
   const [anchorEl, setAnchorEl] = useState(null)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -335,6 +336,7 @@ export default function SideBar({ children }) {
               </button>
 
 
+
               <NavLink
                 href='/profile'
                 icon={
@@ -352,6 +354,7 @@ export default function SideBar({ children }) {
                 isActive={isActive}
               />
             </div>
+
 
             <div className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100'>
               {threads}
@@ -386,3 +389,4 @@ export default function SideBar({ children }) {
     </div>
   )
 }
+
