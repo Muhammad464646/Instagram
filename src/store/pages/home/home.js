@@ -1,7 +1,6 @@
 // store/postStore.js
 import axiosRequest from '@/lib/axiosRequest'
 import { create } from 'zustand'
-// store/pages/home/home.js
 
 const usePostStore = create((set, get) => ({
 	posts: [],
@@ -10,7 +9,6 @@ const usePostStore = create((set, get) => ({
 	users: [],
 	stories: [],
 
-	// 👇 Добавляем глобальное состояние — какой пост сейчас играет
 	currentlyPlayingPostId: null,
 
 	setCurrentlyPlayingPostId: postId => {
@@ -19,7 +17,6 @@ const usePostStore = create((set, get) => ({
 
 	getCurrentlyPlayingPostId: () => get().currentlyPlayingPostId,
 
-	// ... остальные функции (toggleLike, toggleFavorite, fetchPosts)
 
 	toggleLike: async postId => {
 		set(state => {
@@ -35,20 +32,15 @@ const usePostStore = create((set, get) => ({
 			return { posts: updatedPosts }
 		})
 		try {
-			// находим пост, чтобы узнать его новое состояние
 			const currentPost = get().posts.find(p => p.postId === postId)
 
 			if (currentPost?.postLike) {
-				// если теперь в избранном → like-post
 				await axiosRequest.post(`/Post/like-post?postId=${postId}`)
-				// await get().fetchPosts()
 			} else {
 				await axiosRequest.post(`/Post/like-post?postId=${postId}`)
-				// await get().fetchPosts()
 			}
 		} catch (err) {
 			console.error('Ошибка при изменении избранного:', err)
-			// откатим состояние, если запрос упал
 			set(state => ({
 				posts: state.posts.map(post =>
 					post.postId === postId ? { ...post, postLike: !post.postLike } : post
@@ -69,45 +61,28 @@ const usePostStore = create((set, get) => ({
 			),
 		}))
 		await axiosRequest.post(`/Post/add-post-favorite`, { postId: postId })
-		// await get().fetchPosts()
 	},
 
 	fetchPosts: async () => {
 		set({ loading: true, error: null })
 		try {
-			const response2 = await axiosRequest.get(
-				`/Post/get-posts?UserId=${
-					JSON.parse(atob(localStorage.getItem('access_token')?.split('.')[1]))
-						?.sid
-				}`
-			)
-			const filteredPosts2 = response2.data.data.filter(
-				el => el.userImage != '' && el.userImage != null
-			)
-			if (filteredPosts2.length <= 1) {
-				const response = await axiosRequest.get(
-					`/Post/get-posts?PageSize=50`
-				)
-				const filteredPosts = response.data.data.filter(
-					el => el.userImage != '' && el.userImage != null
-				)
-				console.log('no')
-
-				set({ posts: filteredPosts, loading: false })
-			} else {
-				
-				// set({ posts: filteredPosts, loading: false })
-			}
+			const response2 = await axiosRequest.get(`/Post/get-posts`)
+			set({ posts: response2.data.data, loading: false })
 		} catch (err) {
 			set({ error: 'Ошибка загрузки постов', loading: false })
 		}
 	},
 	fetchStories: async () => {
-		set({ loading: true, error: null })
 		try {
-			const response = await axiosRequest.get(`/Story/get-stories`)
+			const response = await axiosRequest.get(
+				`/Story/get-stories?PageSize=9999`
+			)
 
-			const filtered = response.data.filter(el => el.stories.length != 0)
+			const filtered = response.data.map(el => ({
+				...el,
+				localUrl: '',
+			}))
+
 
 			set({ stories: filtered, loading: false })
 		} catch (err) {
@@ -173,7 +148,6 @@ const usePostStore = create((set, get) => ({
 			),
 		}))
 
-		console.log(newComment)
 
 		try {
 			await axiosRequest.post('/Post/add-comment', comment)
@@ -185,9 +159,6 @@ const usePostStore = create((set, get) => ({
 		}
 	},
 	followToUser: async (userId, isSubscriber) => {
-		// set({ loading: true, error: null })
-
-		// Оптимистично меняем состояние сразу
 		set(state => ({
 			users: state.users.map(user =>
 				user.id === userId ? { ...user, isSubscriber: !isSubscriber } : user
@@ -196,30 +167,48 @@ const usePostStore = create((set, get) => ({
 
 		try {
 			if (isSubscriber) {
-				// Если уже подписан → делаем DELETE (отписка)
+			
 
 				await axiosRequest.delete(
 					`/FollowingRelationShip/delete-following-relation-ship?followingUserId=${userId}`
 				)
 			} else {
-				// Если не подписан → делаем POST (подписка)
+				
 				await axiosRequest.post(
 					`/FollowingRelationShip/add-following-relation-ship?followingUserId=${userId}`
 				)
 			}
 
-			// set({ loading: false })
-			// await get().fetchPosts()
-			// await get().fetchUsers()
+		
 		} catch (err) {
 			console.error(err)
 			set({ error: 'Ошибка обновления подписки', loading: false })
-			// В случае ошибки откатываем состояние
 			set(state => ({
 				users: state.users.map(user =>
 					user.id === userId ? { ...user, isSubscriber } : user
 				),
 			}))
+		}
+	},
+	addStory: async stories => {
+		console.log(stories)
+		stories.forEach((value, key) => {
+			console.log(key, value)
+		})
+get().fetchStories()
+		try {
+			await axiosRequest.post(`/Story/AddStories`, stories)
+		} catch (error) {
+			console.error(error)
+		}
+	},
+	deleteStory: async id => {
+			
+		try {
+			await axiosRequest.delete(`/Story/DeleteStory?id=${id}`)
+			get().fetchStories()
+		} catch (error) {
+			console.error(error)
 		}
 	},
 }))

@@ -55,12 +55,17 @@ const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
 )
 
 export default function SideBar({ children }) {
+
   const pathname = usePathname()
   const [anchorEl, setAnchorEl] = useState(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [showDropdown, setShowDropdown] = useState(false)
   const open = Boolean(anchorEl)
   const { t } = useTranslation()
+
+
+  const { stories, fetchStories } = usePostStore()
+
 
 
   const handleClick = event => {
@@ -108,7 +113,9 @@ export default function SideBar({ children }) {
   const [open2, setOpen2] = React.useState(false);
   const handleOpen = () => setOpen2(true);
   const handleClose1 = () => setOpen2(false);
-
+  const [openStories, setOpenStories] = useState(false)
+  const [storiesData, setStoriesData] = useState([])
+  const [storyId, setStoryId] = useState(null)
 
 
   useEffect(() => {
@@ -144,6 +151,10 @@ export default function SideBar({ children }) {
   }, [])
   console.log("profile", data);
 
+
+  useEffect(() => {
+    fetchStories();
+  }, [fetchStories]);
 
 
   const DrawerList = (
@@ -189,7 +200,7 @@ export default function SideBar({ children }) {
                   onClick={() => { AddSearchHystory(user.id), setQuery('') }}
                 >
                   <img
-                    src={`http://37.27.29.18:8003/images/${user.avatar}`}
+                    src={`${user.avatar ? `http://37.27.29.18:8003/images/${user.avatar}` : "https://www.truckeradvisor.com/media/uploads/profilePics/notFound.jpg"}`}
                     alt={user.userName}
                     className="w-10 h-10 rounded-full border"
                   />
@@ -214,37 +225,55 @@ export default function SideBar({ children }) {
         <h1 className='text-[20px] text-blue-400 hover:cursor-pointer' onClick={handleOpen}>Clear All</h1>
       </article>
       {gethystory.map((el) => (
-        <Link
-          href={`/profile/${el.users.id}`}
-          key={el.id}
-          className="p-2 hover:bg-gray-100 cursor-pointer flex  justify-between items-center"
-        >
-          <article className='flex gap-[20px] items-center'>
-            <img
-              src={`http://37.27.29.18:8003/images/${el.users.avatar}`}
-              alt={el.elName}
-              className="w-10 h-10 rounded-full border"
-            />
-            <article>
-              <span className="font-medium">{el.users.userName}</span>
-              <article className='flex gap-2 items-center'>
-                <h1>{el.users.fullName}</h1>
-                <h1 className='w-[5px] h-[5px] bg-black rounded-full'></h1>
-                <h1>Подписчиков:</h1>
-                <h1>{el.users.subscribersCount}</h1>
+        <div className='flex items-center hover:bg-gray-100 p-2 gap-2'>
+          <img
+            src={`${el.users.avatar ? `http://37.27.29.18:8003/images/${el.users.avatar}` : "https://www.truckeradvisor.com/media/uploads/profilePics/notFound.jpg"}`}
+            alt={el.elName}
+            className="w-10 h-10 rounded-full border hover: cursor-crosshair"
+            onClick={() => {
+              const userStories = stories.filter(story => story.userId === el.users.id);
+              if (userStories.length > 0) {
+                setStoriesData(userStories);
+                setStoryId(el.users.id);
+                setOpenStories(true);
+              }
+            }}
+          />
+          <Link
+            href={`/profile/${el.users.id}`}
+            key={el.id}
+            className="p-2 cursor-pointer flex justify-between w-full "
+          >
+            <article className='flex' >
+              <article>
+                <span className="font-medium">{el.users.userName}</span>
+                <article className='flex gap-2 items-center'>
+                  <h1>{el.users.fullName}</h1>
+                  <h1 className='w-[5px] h-[5px] bg-black rounded-full'></h1>
+                  <h1>Подписчиков:</h1>
+                  <h1>{el.users.subscribersCount}</h1>
+                </article>
               </article>
             </article>
-          </article>
+          </Link>
           <article>
             <button onClick={() => DeleteHystory(el.id)}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
               <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z" clip-rule="evenodd" />
             </svg>
             </button>
           </article>
-        </Link>
+        </div>
       ))}
+      {openStories && stories.length > 0 ? (
+        <StoriesViewer
+          data={storiesData}
+          id={storyId}
+          onClose={() => setOpenStories(false)}
+        />
+      ) : ''}
     </Box>
   );
+
   const style = {
     position: 'absolute',
     top: '50%',
@@ -403,7 +432,9 @@ export default function SideBar({ children }) {
                 />
                 <p className='text-lg'>{t('layout.profile')}</p>
               </Link>
+
             </div>
+
 
             <div className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100'>
               {threads}
@@ -477,3 +508,4 @@ export default function SideBar({ children }) {
     </div>
   )
 }
+

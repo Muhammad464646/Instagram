@@ -8,7 +8,7 @@ export const useChatStore = create((set) => ({
   error: null,
 
   getChatById: async (chatId) => {
-    set({ loading: true, error: null });
+    // set({ loading: true, error: null });
     try {
       let token = null;
       if (typeof window !== "undefined") {
@@ -34,9 +34,8 @@ export const useChatStore = create((set) => ({
       set({ error: err.message, loading: false });
     }
   },
-
   sendMessage: async ({ chatId, messageText, file }) => {
-    set({ loading: true, error: null });
+    // set({ loading: true, error: null });
     try {
       let token = null;
       if (typeof window !== "undefined") {
@@ -72,7 +71,6 @@ export const useChatStore = create((set) => ({
       throw err;
     }
   },
-
   getProfile: async () => {
     set({ loading: true, error: null });
 
@@ -104,7 +102,7 @@ export const useChatStore = create((set) => ({
     }
   },
   deleteMessage: async (messageId) => {
-    set({ loading: true, error: null });
+    // set({ loading: true, error: null });
     try {
       let token = null;
       if (typeof window !== "undefined") {

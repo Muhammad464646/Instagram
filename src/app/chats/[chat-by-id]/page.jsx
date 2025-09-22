@@ -118,8 +118,8 @@ export default function ChatById({ params }) {
 
   if (loading)
     return (
-      <div>
-        {Array(8)
+      <div className="md:relative absolute h-full bg-white w-full">
+        {Array(5)
           .fill()
           .map((_, i) => (
             <div key={i} className="flex items-center p-[8px]">
@@ -143,13 +143,12 @@ export default function ChatById({ params }) {
           </Link>
 
           {chatById &&
-          chatById.filter((el) => el.userName !== profile?.userName).at(0)
-            ?.userImage ? (
+            chatById.filter((el) => el.userName !== profile?.userName).at(0)
+              ?.userImage ? (
             <img
-              src={`http://37.27.29.18:8003/images/${
-                chatById.filter((el) => el.userName !== profile?.userName).at(0)
-                  ?.userImage
-              }`}
+              src={`http://37.27.29.18:8003/images/${chatById.filter((el) => el.userName !== profile?.userName).at(0)
+                ?.userImage
+                }`}
               alt="Avatar"
               className="w-12 h-12 rounded-full object-cover border border-gray-200"
             />
@@ -157,9 +156,9 @@ export default function ChatById({ params }) {
             <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center text-white font-bold text-lg border border-gray-200">
               {chatById
                 ? chatById
-                    .filter((el) => el.userName !== profile?.userName)
-                    .at(0)
-                    ?.userName?.[0]?.toUpperCase() || "?"
+                  .filter((el) => el.userName !== profile?.userName)
+                  .at(0)
+                  ?.userName?.[0]?.toUpperCase() || "?"
                 : "?"}
             </div>
           )}
@@ -167,7 +166,7 @@ export default function ChatById({ params }) {
           <h1 className="font-semibold text-gray-800 text-lg truncate">
             {chatById
               ? chatById.filter((el) => el.userName !== profile?.userName).at(0)
-                  ?.userName
+                ?.userName
               : "Besohib"}
           </h1>
         </div>
@@ -182,7 +181,7 @@ export default function ChatById({ params }) {
             <Phone />
           </button>
           {call && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-50">
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-[100]">
               <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 w-80 shadow-2xl flex flex-col items-center animate-fade-in">
                 <div className="relative">
                   <div className="absolute inset-0 rounded-full bg-pink-500/30 animate-ping"></div>
@@ -191,11 +190,10 @@ export default function ChatById({ params }) {
                       chatById
                         ?.filter((el) => el.userName !== profile?.userName)
                         .at(0)?.userImage
-                        ? `http://37.27.29.18:8003/images/${
-                            chatById
-                              .filter((el) => el.userName !== profile?.userName)
-                              .at(0)?.userImage
-                          }`
+                        ? `http://37.27.29.18:8003/images/${chatById
+                          .filter((el) => el.userName !== profile?.userName)
+                          .at(0)?.userImage
+                        }`
                         : "/imgdef.jpg"
                     }
                     alt="User Avatar"
@@ -231,7 +229,6 @@ export default function ChatById({ params }) {
           )}
         </div>
       </div>
-
       <div
         ref={chatContainerRef}
         className="flex-1 overflow-y-auto px-4 py-3 bg-gray-50 space-y-4"
@@ -254,9 +251,8 @@ export default function ChatById({ params }) {
               return (
                 <div
                   key={i}
-                  className={`flex items-end gap-2 ${
-                    isMe ? "justify-end" : "justify-start"
-                  }`}
+                  className={`flex items-end gap-2 ${isMe ? "justify-end" : "justify-start"
+                    }`}
                   onMouseEnter={() => setHoveredMessage(el.messageId)}
                   onMouseLeave={() => setHoveredMessage(null)}
                 >
@@ -270,9 +266,9 @@ export default function ChatById({ params }) {
                       <div className="w-12 h-12 rounded-full bg-gray-400 flex items-center justify-center text-white font-bold text-lg border border-gray-200">
                         {chatById
                           ? chatById
-                              .filter((el) => el.userName !== profile?.userName)
-                              .at(0)
-                              ?.userName?.[0]?.toUpperCase() || "?"
+                            .filter((el) => el.userName !== profile?.userName)
+                            .at(0)
+                            ?.userName?.[0]?.toUpperCase() || "?"
                           : "?"}
                       </div>
                     ))}
@@ -286,13 +282,13 @@ export default function ChatById({ params }) {
                         <span className="block text-[10px] text-gray-400 text-right mt-1">
                           {el.sendMassageDate
                             ? (() => {
-                                const date = new Date(el.sendMassageDate);
-                                date.setHours(date.getHours() + 2);
-                                return date.toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                });
-                              })()
+                              const date = new Date(el.sendMassageDate);
+                              date.setHours(date.getHours() + 2);
+                              return date.toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              });
+                            })()
                             : ""}
                         </span>
                       )}
@@ -333,11 +329,13 @@ export default function ChatById({ params }) {
               );
             })
         ) : (
-          <p className="text-center text-gray-500">No chat found</p>
+          <p className="text-center text-gray-500">You Don't have any chat</p>
         )}
       </div>
-
-      <div className="flex items-center gap-2 border-t px-3 py-2 bg-white sticky bottom-0">
+      <div
+        className={`flex items-center gap-2 border-t px-3 py-2 bg-white sticky bottom-0 ${call ? "z-0" : "z-20"
+          }`}
+      >
         <button
           onClick={() => setShowEmojiPicker(!showEmojiPicker)}
           className="text-gray-500 hover:text-gray-700"
@@ -345,7 +343,7 @@ export default function ChatById({ params }) {
           <Smile size={22} />
         </button>
         {showEmojiPicker && (
-          <div className="absolute bottom-16 left-4 z-50">
+          <div className="fixed bottom-20 z-50">
             <EmojiPicker
               onEmojiClick={(emoji) => setMessage((prev) => prev + emoji.emoji)}
             />
@@ -356,7 +354,7 @@ export default function ChatById({ params }) {
           placeholder="Message..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="flex-1 px-3 py-2 bg-gray-100 rounded-full outline-none text-sm"
+          className="flex-1 min-w-0 px-3 py-2 bg-gray-100 rounded-full outline-none text-sm"
         />
         <input
           type="file"
@@ -366,11 +364,10 @@ export default function ChatById({ params }) {
         />
         <button
           onClick={handleMicClick}
-          className={`cursor-pointer ${
-            isRecording
-              ? "text-red-500 animate-pulse"
-              : "text-gray-500 hover:text-gray-700"
-          }`}
+          className={`cursor-pointer ${isRecording
+            ? "text-red-500 animate-pulse"
+            : "text-gray-500 hover:text-gray-700"
+            }`}
         >
           <Mic size={22} />
         </button>
