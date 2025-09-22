@@ -1,6 +1,7 @@
 'use client'
 import usePostStore from '@/store/pages/home/home'
 import { API_IMAGE } from '@/utils/config'
+
 import { useEffect, useRef, useState } from 'react'
 
 const StoriesViewer = ({ onClose, startUserId }) => {
@@ -283,6 +284,7 @@ const StoriesViewer = ({ onClose, startUserId }) => {
 			</div>
 		</div>
 	)
+
 }
 
 export default StoriesViewer

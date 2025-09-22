@@ -23,6 +23,8 @@ import { SearchIcon } from 'lucide-react'
 import { useUserStore } from '@/hook/GetUser'
 import { useTranslation } from 'react-i18next'
 import debounce from "lodash.debounce";
+import usePostStore from '@/store/pages/home/home'
+import StoriesViewer from '@/components/pages/home/storiesView'
 
 export default function BottomNavigation({ children }) {
   const pathname = usePathname()
@@ -51,12 +53,16 @@ export default function BottomNavigation({ children }) {
   }, [])
 
 
-  const { users, loading, searchUsers, gethystory, Mobile, DeleteHystory, AddSearchHystory, DeleteHystoryAll, GetHystoryMobile, AddSearchMobile, DeleteHystoryMobile,DeleteHystoryAllMobile } = useUserStore()
-
+  const { users, loading, searchUsers, gethystory, Mobile, DeleteHystory, AddSearchHystory, DeleteHystoryAll, GetHystoryMobile, AddSearchMobile, DeleteHystoryMobile, DeleteHystoryAllMobile } = useUserStore()
+    const { stories, fetchStories } = usePostStore()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [showDropdown, setShowDropdown] = useState(false)
   const [open2, setOpen2] = useState(false);
   const handleOpen = () => setOpen2(true);
+  
+    const [openStories, setOpenStories] = useState(false)
+    const [storiesData, setStoriesData] = useState([])
+    const [storyId, setStoryId] = useState(null)
 
   const handleDialogOpen = () => {
     setDialogOpen(true)
@@ -67,6 +73,13 @@ export default function BottomNavigation({ children }) {
   const handleDialogClose = () => {
     setDialogOpen(false)
   }
+
+
+    useEffect(() => {
+      fetchStories();
+    }, [fetchStories]);
+  
+  
 
   const [query, setQuery] = useState("")
 
@@ -150,52 +163,68 @@ export default function BottomNavigation({ children }) {
         <h1 className='text-[20px] text-blue-400 hover:cursor-pointer' onClick={() => { DeleteHystoryAll(), DeleteHystoryAllMobile() }}>Clear All</h1>
       </article>
       {gethystory.map((el) => (
-        <Link
-          href={`/profile/${el.users.id}`}
-          key={el.id}
-          className="p-2 hover:bg-gray-100 cursor-pointer flex  justify-between items-center"
-          onClick={() => setOpen(false)}
-        >
-          <article className='flex gap-[20px] items-center'>
-            <img
-              src={`http://37.27.29.18:8003/images/${el.users.avatar}`}
-              alt={el.elName}
-              className="w-10 h-10 rounded-full border"
-            />
-            <article>
-              <span className="font-medium">{el.users.userName}</span>
-              <article className='flex gap-2 items-center'>
-                <h1>{el.users.fullName}</h1>
-                <h1 className='w-[5px] h-[5px] bg-black rounded-full'></h1>
-                <h1>Подписчиков:</h1>
-                <h1>{el.users.subscribersCount}</h1>
+        <div className='flex items-center hover:bg-gray-100 p-2 gap-2'>
+          <img
+            src={`http://37.27.29.18:8003/images/${el.users.avatar}`}
+            alt={el.elName}
+            className="w-10 h-10 rounded-full border hover: cursor-crosshair"
+            onClick={() => {
+              const userStories = stories.filter(story => story.userId === el.users.id);
+              if (userStories.length > 0) {
+                setStoriesData(userStories);
+                setStoryId(el.users.id);
+                setOpenStories(true);
+              }
+            }}
+          />
+          <Link
+            href={`/profile/${el.users.id}`}
+            key={el.id}
+            className=" cursor-pointer flex justify-between w-full "
+          >
+            <article className='flex'>
+              <article>
+                <span className="font-medium">{el.users.userName}</span>
+                <article className='flex gap-2 items-center'>
+                  <h1>{el.users.fullName}</h1>
+                  <h1 className='w-[5px] h-[5px] bg-black rounded-full'></h1>
+                  <h1>Подписчиков:</h1>
+                  <h1>{el.users.subscribersCount}</h1>
+                </article>
               </article>
             </article>
-          </article>
-          <article>
-            <button onClick={() => DeleteHystory(el.id)}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
-              <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z" clip-rule="evenodd" />
-            </svg>
-            </button>
-          </article>
-        </Link>
+            <article>
+              <button onClick={() => DeleteHystory(el.id)}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z" clip-rule="evenodd" />
+              </svg>
+              </button>
+            </article>
+          </Link>
+        </div>
       ))}
       {Mobile.map((el) => (
-        <Link
-        href={'/NotFound'}
-          key={el.id}
-          className="p-2 hover:bg-gray-100 cursor-pointer flex  justify-between items-center"
-          onClick={() => setOpen(false)}
-        >
-          <h1>{el.text}</h1>
-          <article>
-            <button onClick={() => DeleteHystoryMobile(el.id)}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
-              <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z" clip-rule="evenodd" />
-            </svg>
-            </button>
-          </article>
-        </Link>
+        <div className='flex justify-between items-center hover:bg-gray-100 p-2'>
+          <Link
+            href={'/NotFound'}
+            key={el.id}
+            className="p-2 hover:bg-gray-100 cursor-pointer flex  justify-between items-center"
+            onClick={() => setOpen(false)}
+          >
+            <h1>{el.text}</h1>
+          </Link>
+          <button onClick={() => DeleteHystoryMobile(el.id)}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+            <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z" clip-rule="evenodd" />
+          </svg>
+          </button>
+        </div>
       ))}
+      {openStories && stories.length > 0 ? (
+        <StoriesViewer
+          data={storiesData}
+          id={storyId}
+          onClose={() => setOpenStories(false)}
+        />
+      ) : ''}
     </Box>
   );
 
