@@ -18,11 +18,16 @@ import CloseIcon from '@mui/icons-material/Close'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { addUser } from '@/store/pages/createpost/createpost'
+import { usePathname } from 'next/navigation'
+import {
+	usePosts,
+	useProfiles,
+} from '@/store/pages/profile/profile/store-profile'
 
 const ImageFilter = ({ imageSrc, selectedFilter, onFilterChange }) => {
 	const theme = useTheme()
 	const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
-	
+
 	const filters = [
 		{ name: 'original', label: 'Оригинал', value: 'none' },
 		{
@@ -50,30 +55,36 @@ const ImageFilter = ({ imageSrc, selectedFilter, onFilterChange }) => {
 
 	return (
 		<Box sx={{ mt: 2 }}>
-			<Typography variant='subtitle1' gutterBottom sx={{ fontSize: isMobile ? '0.9rem' : '1rem' }}>
+			<Typography
+				variant='subtitle1'
+				gutterBottom
+				sx={{ fontSize: isMobile ? '0.9rem' : '1rem' }}
+			>
 				Выберите фильтр:
 			</Typography>
-			<Box sx={{ 
-				display: 'flex', 
-				gap: isMobile ? 1 : 2, 
-				overflowX: 'auto', 
-				py: 2,
-				px: 1,
-				'&::-webkit-scrollbar': {
-					height: 4,
-				},
-				'&::-webkit-scrollbar-track': {
-					background: '#f1f1f1',
-					borderRadius: 2,
-				},
-				'&::-webkit-scrollbar-thumb': {
-					background: '#ccc',
-					borderRadius: 2,
-				},
-				'&::-webkit-scrollbar-thumb:hover': {
-					background: '#999',
-				}
-			}}>
+			<Box
+				sx={{
+					display: 'flex',
+					gap: isMobile ? 1 : 2,
+					overflowX: 'auto',
+					py: 2,
+					px: 1,
+					'&::-webkit-scrollbar': {
+						height: 4,
+					},
+					'&::-webkit-scrollbar-track': {
+						background: '#f1f1f1',
+						borderRadius: 2,
+					},
+					'&::-webkit-scrollbar-thumb': {
+						background: '#ccc',
+						borderRadius: 2,
+					},
+					'&::-webkit-scrollbar-thumb:hover': {
+						background: '#999',
+					},
+				}}
+			>
 				{filters.map(filter => (
 					<Box
 						key={filter.name}
@@ -106,13 +117,13 @@ const ImageFilter = ({ imageSrc, selectedFilter, onFilterChange }) => {
 								backgroundPosition: 'center',
 							}}
 						/>
-						<Typography 
-							variant='caption' 
-							sx={{ 
-								mt: 0.5, 
+						<Typography
+							variant='caption'
+							sx={{
+								mt: 0.5,
 								textAlign: 'center',
 								fontSize: isMobile ? '0.7rem' : '0.75rem',
-								lineHeight: 1.2
+								lineHeight: 1.2,
 							}}
 						>
 							{filter.label}
@@ -128,7 +139,7 @@ function CreatePostDialog({ open, handleClose }) {
 	const theme = useTheme()
 	const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 	const isSmallMobile = useMediaQuery(theme.breakpoints.down('sm'))
-	
+
 	const [step, setStep] = useState(1)
 	const [selectedFile, setSelectedFile] = useState(null)
 	const [imagePreview, setImagePreview] = useState(null)
@@ -138,7 +149,9 @@ function CreatePostDialog({ open, handleClose }) {
 	const [inpContent, setInpContent] = useState('')
 	const [inpTitle, setInpTitle] = useState('')
 	const [inpImg, setInpImg] = useState('')
-
+	const pathname = usePathname()
+	const { add_post } = usePosts()
+	const { getMyProfile } = useProfiles()
 	const fileInputRef = useRef(null)
 
 	const handleFileChange = event => {
@@ -177,7 +190,14 @@ function CreatePostDialog({ open, handleClose }) {
 			formData.append('Content', inpContent)
 			formData.append('Title', inpTitle)
 
-			const result = await addUser(formData)
+			const result = await add_post(formData, pathname)
+			if (
+				pathname === '/profile' ||
+				pathname === '/profile/posts' ||
+				pathname === '/profile/saved'
+			) {
+				await getMyProfile()
+			}
 			console.log('Успешно создано:', result)
 
 			handleCloseDialog()
@@ -242,20 +262,22 @@ function CreatePostDialog({ open, handleClose }) {
 				},
 			}}
 		>
-			<DialogTitle sx={{ 
-				p: isSmallMobile ? 2 : 3,
-				position: 'sticky',
-				top: 0,
-				backgroundColor: 'white',
-				zIndex: 1,
-				borderBottom: '1px solid',
-				borderColor: 'divider',
-				flexShrink: 0,
-			}}>
+			<DialogTitle
+				sx={{
+					p: isSmallMobile ? 2 : 3,
+					position: 'sticky',
+					top: 0,
+					backgroundColor: 'white',
+					zIndex: 1,
+					borderBottom: '1px solid',
+					borderColor: 'divider',
+					flexShrink: 0,
+				}}
+			>
 				<Box display='flex' alignItems='center' justifyContent='space-between'>
 					{step === 2 ? (
-						<IconButton 
-							onClick={handleBackStep} 
+						<IconButton
+							onClick={handleBackStep}
 							size='small'
 							sx={{ visibility: isMobile ? 'visible' : 'hidden' }}
 						>
@@ -267,10 +289,10 @@ function CreatePostDialog({ open, handleClose }) {
 					<Typography
 						variant='h6'
 						fontWeight='bold'
-						sx={{ 
-							flex: 1, 
+						sx={{
+							flex: 1,
 							textAlign: 'center',
-							fontSize: isSmallMobile ? '1.1rem' : '1.25rem'
+							fontSize: isSmallMobile ? '1.1rem' : '1.25rem',
 						}}
 					>
 						{step === 1 ? 'Создание публикации' : 'Предпросмотр'}
@@ -283,16 +305,18 @@ function CreatePostDialog({ open, handleClose }) {
 
 			<Divider />
 
-			<DialogContent sx={{ 
-				p: isSmallMobile ? 2 : 3,
-				overflow: 'auto',
-				flex: 1,
-				display: 'flex',
-				flexDirection: 'column',
-				'&.MuiDialogContent-root': {
-					padding: isSmallMobile ? 2 : 3,
-				}
-			}}>
+			<DialogContent
+				sx={{
+					p: isSmallMobile ? 2 : 3,
+					overflow: 'auto',
+					flex: 1,
+					display: 'flex',
+					flexDirection: 'column',
+					'&.MuiDialogContent-root': {
+						padding: isSmallMobile ? 2 : 3,
+					},
+				}}
+			>
 				{step === 1 ? (
 					<Box
 						component='form'
@@ -319,6 +343,8 @@ function CreatePostDialog({ open, handleClose }) {
 								justifyContent: 'center',
 								alignItems: 'center',
 								flexShrink: 0,
+								position: 'relative',
+								overflow: 'hidden',
 							}}
 							onClick={() => fileInputRef.current?.click()}
 						>
@@ -332,21 +358,79 @@ function CreatePostDialog({ open, handleClose }) {
 									handleFileChange(e)
 								}}
 							/>
-							<CloudUploadIcon
-								sx={{ 
-									fontSize: isSmallMobile ? 30 : 40, 
-									color: 'grey.500', 
-									mb: 1 
-								}}
-							/>
-							<Typography variant='body1' gutterBottom sx={{ fontSize: isSmallMobile ? '0.9rem' : '1rem' }}>
-								{selectedFile
-									? selectedFile.name
-									: 'Перетащите фото или видео сюда'}
-							</Typography>
-							<Typography variant='body2' color='textSecondary' sx={{ fontSize: isSmallMobile ? '0.8rem' : '0.875rem' }}>
-								или выберите файл
-							</Typography>
+
+							{imagePreview ? (
+								<>
+									<Box
+										sx={{
+											position: 'absolute',
+											top: 0,
+											left: 0,
+											right: 0,
+											bottom: 0,
+											backgroundImage: `url(${imagePreview})`,
+											backgroundSize: 'cover',
+											backgroundPosition: 'center',
+											opacity: 0.7,
+										}}
+									/>
+									<Box
+										sx={{
+											position: 'relative',
+											zIndex: 1,
+											backgroundColor: 'rgba(255, 255, 255, 0.8)',
+											borderRadius: 1,
+											p: 1,
+										}}
+									>
+										<CloudUploadIcon
+											sx={{
+												fontSize: isSmallMobile ? 30 : 40,
+												color: 'grey.500',
+												mb: 1,
+											}}
+										/>
+										<Typography
+											variant='body1'
+											gutterBottom
+											sx={{ fontSize: isSmallMobile ? '0.9rem' : '1rem' }}
+										>
+											{selectedFile.name}
+										</Typography>
+										<Typography
+											variant='body2'
+											color='textSecondary'
+											sx={{ fontSize: isSmallMobile ? '0.8rem' : '0.875rem' }}
+										>
+											Нажмите для изменения
+										</Typography>
+									</Box>
+								</>
+							) : (
+								<>
+									<CloudUploadIcon
+										sx={{
+											fontSize: isSmallMobile ? 30 : 40,
+											color: 'grey.500',
+											mb: 1,
+										}}
+									/>
+									<Typography
+										variant='body1'
+										gutterBottom
+										sx={{ fontSize: isSmallMobile ? '0.9rem' : '1rem' }}
+									>
+										Перетащите фото или видео сюда
+									</Typography>
+									<Typography
+										variant='body2'
+										color='textSecondary'
+										sx={{ fontSize: isSmallMobile ? '0.8rem' : '0.875rem' }}
+									>
+										или выберите файл
+									</Typography>
+								</>
+							)}
 						</Box>
 
 						<TextField
@@ -412,10 +496,18 @@ function CreatePostDialog({ open, handleClose }) {
 									/>
 								</Box>
 								<Box sx={{ width: '100%', flex: 1, overflow: 'auto' }}>
-									<Typography variant='h6' gutterBottom sx={{ fontSize: isSmallMobile ? '1.1rem' : '1.25rem' }}>
+									<Typography
+										variant='h6'
+										gutterBottom
+										sx={{ fontSize: isSmallMobile ? '1.1rem' : '1.25rem' }}
+									>
 										{inpTitle}
 									</Typography>
-									<Typography variant='body1' color='textSecondary' sx={{ fontSize: isSmallMobile ? '0.9rem' : '1rem' }}>
+									<Typography
+										variant='body1'
+										color='textSecondary'
+										sx={{ fontSize: isSmallMobile ? '0.9rem' : '1rem' }}
+									>
 										{inpContent}
 									</Typography>
 								</Box>
@@ -427,20 +519,22 @@ function CreatePostDialog({ open, handleClose }) {
 
 			<Divider />
 
-			<DialogActions sx={{ 
-				p: isSmallMobile ? 2 : 3,
-				position: 'sticky',
-				bottom: 0,
-				backgroundColor: 'white',
-				zIndex: 1,
-				borderTop: '1px solid',
-				borderColor: 'divider',
-				flexShrink: 0,
-			}}>
+			<DialogActions
+				sx={{
+					p: isSmallMobile ? 2 : 3,
+					position: 'sticky',
+					bottom: 0,
+					backgroundColor: 'white',
+					zIndex: 1,
+					borderTop: '1px solid',
+					borderColor: 'divider',
+					flexShrink: 0,
+				}}
+			>
 				{step === 1 ? (
 					<>
-						<Button 
-							onClick={handleCloseDialog} 
+						<Button
+							onClick={handleCloseDialog}
 							color='inherit'
 							size={isSmallMobile ? 'small' : 'medium'}
 						>
@@ -464,8 +558,8 @@ function CreatePostDialog({ open, handleClose }) {
 				) : (
 					<>
 						{isMobile && (
-							<Button 
-								onClick={handleBackStep} 
+							<Button
+								onClick={handleBackStep}
 								color='inherit'
 								size={isSmallMobile ? 'small' : 'medium'}
 							>

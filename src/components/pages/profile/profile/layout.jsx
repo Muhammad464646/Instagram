@@ -267,14 +267,14 @@ export default function ClientProfile({ children }) {
 							return (
 								<Box key={u?.userId} className="flex items-center justify-between mb-2">
 									<div className="flex items-center gap-2">
-										{u.userPhoto ? <div className='w-10 h-10 relative'>											<Image
-												src={u.userPhoto ? `http://37.27.29.18:8003/images/${u.userPhoto}` : Profile}
+										{u?.userPhoto ? <div className='w-10 h-10 relative'>											<Image
+												src={u?.userPhoto ? `http://37.27.29.18:8003/images/${u?.userPhoto}` : Profile}
 												alt=""
 												fill
 												className="rounded-full object-cover"
 											/>
-										</div> : <div className='w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-tr from-pink-500 via-purple-500 to-blue-500 text-white'>{u.userName?.charAt(0).toUpperCase()}</div>}
-										<Typography>{u.userName}</Typography>
+										</div> : <div className='w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-tr from-pink-500 via-purple-500 to-blue-500 text-white'>{u?.userName?.charAt(0).toUpperCase()}</div>}
+										<Typography>{u?.userName}</Typography>
 									</div>
 									<button
 										onClick={handleToggleFollow}
@@ -333,15 +333,15 @@ export default function ClientProfile({ children }) {
 							return (
 								<Box key={u?.userId} className="flex items-center justify-between mb-2">
 									<div className="flex items-center gap-2">
-										{u.userPhoto ? <div className='w-10 h-10 relative'>
+										{u?.userPhoto ? <div className='w-10 h-10 relative'>
 											<Image
-												src={u.userPhoto ? `http://37.27.29.18:8003/images/${u.userPhoto}` : Profile}
+												src={u?.userPhoto ? `http://37.27.29.18:8003/images/${u?.userPhoto}` : Profile}
 												alt=""
 												fill
 												className="rounded-full object-cover"
 											/>
-										</div> : <div className='w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-tr from-pink-500 via-purple-500 to-blue-500 text-white'>{u.userName?.charAt(0).toUpperCase()}</div>}
-										<Typography>{u.userName}</Typography>
+										</div> : <div className='w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-tr from-pink-500 via-purple-500 to-blue-500 text-white'>{u?.userName?.charAt(0).toUpperCase()}</div>}
+										<Typography>{u?.userName}</Typography>
 									</div>
 									<button
 										onClick={handleToggleFollow}
