@@ -1,28 +1,28 @@
 import { useEffect, useState } from "react";
 
 export default function useDarkSide() {
-  const [theme, setTheme] = useState(() => {
-    // Check if we are on the client side before accessing localStorage
-    if (typeof window !== "undefined" && localStorage.getItem("theme")) {
-      return localStorage.getItem("theme");
-    }
-    // Default to 'light' if no theme is set
-    return "light";
-  });
+  const [theme, setTheme] = useState('light');
+  const [isMounted, setIsMounted] = useState(false);
 
-  const colorTheme = theme === "dark" ? "light" : "dark";
+  // Выполняется только на клиенте после монтирования
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      setTheme(savedTheme);
+      setIsMounted(true);
+    }
+  }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const root = window.document.documentElement;
+    if (!isMounted) return;
 
-      // Update the theme class on the root element
-      root.classList.remove(colorTheme);
-      root.classList.add(theme);
+    const root = window.document.documentElement;
+    const oppositeTheme = theme === 'dark' ? 'light' : 'dark';
 
-      localStorage.setItem("theme", theme);
-    }
-  }, [theme, colorTheme]);
+    root.classList.remove(oppositeTheme);
+    root.classList.add(theme);
+    localStorage.setItem('theme', theme);
+  }, [theme, isMounted]);
 
-  return [colorTheme, setTheme];
+  return [theme, setTheme];
 }

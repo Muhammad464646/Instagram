@@ -29,6 +29,7 @@ import {
 } from '@/assets/icon/layout/svg'
 import axios from 'axios'
 import Notification from '@/components/notification/Notification'
+import NotificationMini from '@/components/notification/Notification-mini'
 
 const LightTooltip = styled(({ className, ...props }) => (
 	<Tooltip {...props} classes={{ popper: className }} />
@@ -69,6 +70,8 @@ const MiniSideBar = ({ children }) => {
 	useEffect(() => {
 		GetProfil()
 	}, [])
+	console.log("profile", data);
+	
 
 	// const handleClick = event => setAnchorEl(event.currentTarget)
 	// const handleClose = () => setAnchorEl(null)
@@ -121,16 +124,8 @@ const MiniSideBar = ({ children }) => {
 									</div>
 								</Link>
 							</LightTooltip>
-							{/* <LightTooltip
-								title={t('layout.notification')}
-								placement='right'
-								arrow
-							>
-								<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
-									{renderIcon('/notification', likeActive, like)}
-								</div>
-							</LightTooltip> */}
-							<Notification/>
+				
+							<NotificationMini/>
 							<LightTooltip title={t('layout.create')} placement='right' arrow>
 								<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
 									{add}

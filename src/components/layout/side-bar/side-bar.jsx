@@ -3,9 +3,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import Profile from '@/assets/icon/layout/instagramDefaultProfile.jpg'
-import { Menu, MenuItem, Divider, Box, InputBase, IconButton, Drawer, Button, Modal, Typography } from '@mui/material'
+import { Menu, MenuItem, Divider, Box, InputBase, IconButton, Drawer, Button, Modal, Typography, Avatar } from '@mui/material'
 import { usePathname } from 'next/navigation'
-import Image from 'next/image'
 import CreatePost from '../../createPost/createpost'
 import {
   homeIcon,
@@ -24,14 +23,24 @@ import {
   setting,
   threads,
 } from '@/assets/icon/layout/svg'
+import {
+  Settings,
+  BookmarkBorder,
+  DarkModeOutlined,
+  Logout,
+} from "@mui/icons-material";
 import debounce from "lodash.debounce";
 import { useUserStore } from '@/hook/GetUser'
-import { SearchIcon } from 'lucide-react'
+import { LogOut, SearchIcon } from 'lucide-react'
 import CloseIcon from "@mui/icons-material/Close";
-
+import MenuIcon from '@mui/icons-material/Menu';
 import Notification from '@/components/notification/Notification'
 import Language from '@/components/settings/lahguage'
 import DarkMode from '@/components/settings/darkmode'
+import useDarkSide from '@/hook/useDarkSide'
+import Image from 'next/image'
+import { useProfiles } from '@/store/pages/profile/profile/store-profile'
+import axios from 'axios'
 
 const NavLink = ({ href, icon, activeIcon, label, isActive }) => (
   <Link
@@ -52,6 +61,7 @@ export default function SideBar({ children }) {
   const [showDropdown, setShowDropdown] = useState(false)
   const open = Boolean(anchorEl)
   const { t } = useTranslation()
+
 
   const handleClick = event => {
     setAnchorEl(event.currentTarget)
@@ -105,6 +115,34 @@ export default function SideBar({ children }) {
     GetHystory()
   }, [GetHystory])
 
+
+  const logOut = () => {
+    localStorage.removeItem('access_token')
+    router.push('/login')
+    toast('Logged out!')
+  }
+
+
+
+  const [data, setData] = useState(null)
+
+  const getProfil = async () => {
+    try {
+      const { data } = await axios.get("http://37.27.29.18:8003/UserProfile/get-my-profile", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access_token")}`
+        }
+      })
+      setData(data.data)
+    } catch (error) {
+
+    }
+  }
+
+  useEffect(() => {
+    getProfil()
+  }, [])
+  console.log("profile", data);
 
 
 
@@ -262,7 +300,7 @@ export default function SideBar({ children }) {
       <CreatePost open={dialogOpen} handleClose={handleDialogClose} />
       <section className='w-[320px] h-[100%] fixed border-r-2 border-gray-300'>
         <div className='sideBar h-full pb-[100px]'>
-          <div className='m-auto pt-[20px] ml-[20px] flex pb-[10px] mt-[20px]'>
+          {/* <div className='m-auto pt-[20px] ml-[20px] flex pb-[10px] mt-[20px]'>
             {pathname == '/reels' ? <NavLink
               href='/'
               icon={video}
@@ -281,11 +319,21 @@ export default function SideBar({ children }) {
               href='/explore'
               icon={compas}
               activeIcon={compasActive}
-            
+
               isActive={isActive}
             /> : ''
             }
-          </div>
+          </div> */}
+
+          <Link href='/'>
+            <Image
+              src={'/logo.png'}
+              alt='Logo'
+              width={184}
+              height={51}
+              className='ml-[17px] my-[15px] cursor-pointer'
+            />
+          </Link>
 
           <div className='flex flex-col justify-between h-full'>
             <div className='flex flex-col gap-2 mt-4'>
@@ -324,6 +372,8 @@ export default function SideBar({ children }) {
                 label={t('layout.message')}
                 isActive={isActive}
               />
+
+
               <Notification isMin={false} />
 
               <button
@@ -335,22 +385,24 @@ export default function SideBar({ children }) {
               </button>
 
 
-              <NavLink
+              <Link
                 href='/profile'
-                icon={
-                  <Image
-                    className={`${pathname === '/profile'
-                      ? 'border-2 border-black rounded-full'
-                      : ''
-                      } h-10 w-10`}
-                  
-                    src={Profile}
-                    alt='Profile'
-                  />
-                }
-                label={t('layout.profile')}
-                isActive={isActive}
-              />
+                className={`flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 ${isActive(
+                  '/profile'
+                )}`}
+              >
+                <Avatar
+                  src={
+                    data?.image
+                      ? `http://37.27.29.18:8003/images/${data?.image}`
+                      : "/default-avatar.png"
+                  }
+                  alt={data?.userName}
+                  className="rounded-full object-cover"
+                  sx={{ width: 25, height: 25 }}
+                />
+                <p className='text-lg'>{t('layout.profile')}</p>
+              </Link>
             </div>
 
             <div className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100'>
@@ -358,25 +410,64 @@ export default function SideBar({ children }) {
               <p className='text-lg'>{t('layout.threads')}</p>
             </div>
 
-            <div className='flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100'>
-              <button onClick={handleClick} className='flex gap-5'>
-                {setting}
-                <p className='text-lg'>{t('layout.more')}</p>
+            <div className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+              <button onClick={handleClick} className="flex gap-3 items-center">
+                <MenuIcon className="text-gray-700 dark:text-gray-300" />
+                <p className="text-lg text-gray-800 dark:text-gray-200 font-medium">
+                  {t("layout.more")}
+                </p>
               </button>
+
               <Menu
                 anchorEl={anchorEl}
                 open={open}
                 onClose={handleClose}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+                anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+                transformOrigin={{ vertical: "top", horizontal: "center" }}
+                PaperProps={{
+                  sx: {
+                    borderRadius: "12px",
+                    minWidth: "220px",
+                    boxShadow: "0px 4px 20px rgba(0,0,0,0.1)",
+                  },
+                }}
               >
-                <MenuItem onClick={handleClose}>Настройки</MenuItem>
-                <MenuItem onClick={handleClose}>Сохраненное</MenuItem>
-                <DarkMode />
-                <Language />
-                <MenuItem onClick={handleClose}>Сменить аккаунт</MenuItem>
+                <Link href="/setting">
+                  <MenuItem
+                    onClick={handleClose}
+                    className="flex gap-3 items-center text-gray-700 dark:text-gray-200"
+                  >
+                    <Settings fontSize="small" />
+                    Настройки
+                  </MenuItem>
+                </Link>
+
+                <Link href="/profile/saved" passHref>
+                  <MenuItem
+                    onClick={handleClose}
+                    className="flex gap-3 items-center text-gray-700 dark:text-gray-200"
+                  >
+                    <BookmarkBorder fontSize="small" />
+                    Сохраненное
+                  </MenuItem>
+                </Link>
+
+                <MenuItem
+                  className="flex gap-3 items-center text-gray-700 dark:text-gray-200"
+                >
+                  <DarkMode />
+                </MenuItem>
+
                 <Divider />
-                <MenuItem onClick={handleClose}>Выйти</MenuItem>
+
+                <MenuItem
+                  sx={{ color: "#ed4956", fontWeight: 600 }}
+                  className="flex gap-3 items-center"
+                  onClick={logOut}
+                >
+                  <Logout fontSize="small" />
+                  Выйти
+                </MenuItem>
               </Menu>
             </div>
           </div>

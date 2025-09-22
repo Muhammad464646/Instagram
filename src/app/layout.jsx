@@ -8,7 +8,6 @@ import SideBar from "@/components/layout/side-bar/side-bar";
 import { usePathname } from "next/navigation";
 import TranslatorProvider from "@/components/providers/translator-provider";
 import ThemeWrapper from "@/components/providers/theme-provider";
-
 export default function RootLayout({ children }) {
   const [windowWidth, setWindowWidth] = useState(0);
   const pathname = usePathname();
@@ -46,7 +45,7 @@ export default function RootLayout({ children }) {
     return content;
   };
 
-  
+
   return (
     <TranslatorProvider>
       <html lang="en">
