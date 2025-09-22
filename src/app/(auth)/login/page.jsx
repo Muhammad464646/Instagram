@@ -56,9 +56,9 @@ export default function Login() {
 
 	return (
 		<div className='min-h-screen bg-white flex items-center justify-center mx-auto'>
-			<div className='w-full p-6 bg-white'>
-				<div className='flex flex-col lg:flex-row gap-8'>
-					<div className='flex-1 flex items-center justify-center'>
+			<div className='w-full p-6 bg-white '>
+				<div className='flex flex-col lg:flex-row gap-8 '>
+					<div className='flex-1 flex items-center justify-center max-sm:hidden'>
 						<div className='w-full max-w-md flex flex-col items-center'>
 							<div className='relative w-full'>
 								<div className='p-6 rounded-md'>

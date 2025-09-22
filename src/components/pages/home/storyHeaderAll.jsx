@@ -1,15 +1,15 @@
+'use client'
 import { API_IMAGE } from '@/utils/config'
-import Image from 'next/image'
-import { useState, useEffect } from 'react'
-import imageAddHistory from '../../../assets/img/pages/home/7898c04c-98ab-4907-abed-ddecea2a6a31_removalai_preview.png'
+import { useEffect, useState } from 'react'
 import AvatarUploader from './addHistoryComponent'
+// import MyStory from './myStory'
 
 const UserStoriesSlider = ({ users, onOpen, giveId }) => {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [itemsPerPage, setItemsPerPage] = useState(6)
+  const [viewedStories, setViewedStories] = useState([]) // массив userId просмотренных историй
   const totalItems = users.length
 
-  // Динамическое количество историй на экран
   const updateItemsPerPage = () => {
     if (window.innerWidth < 320) setItemsPerPage(3)
     else if (window.innerWidth < 1024) setItemsPerPage(5)
@@ -34,9 +34,14 @@ const UserStoriesSlider = ({ users, onOpen, giveId }) => {
     }
   }
 
+  const handleStoryClick = (userId) => {
+    onOpen()
+    giveId(userId)
+    setViewedStories(prev => [...new Set([...prev, userId])])
+  }
+
   return (
-    <div className="flex items-center justify-center gap-4 p-4 max-sm:p-0 bg-white dark:bg-black rounded-xl relative w-full max-sm:w-full">
-      {/* Кнопка Назад */}
+    <div className='flex items-center justify-center gap-4 p-4 max-sm:p-0 bg-white dark:bg-black rounded-xl relative w-full max-sm:w-full'>
       <button
         onClick={handlePrev}
         disabled={currentIndex === 0}
@@ -47,50 +52,50 @@ const UserStoriesSlider = ({ users, onOpen, giveId }) => {
         ←
       </button>
 
-      {/* AvatarUploader */}
-      <div className="mt-[-10px]">
+      <div className='mt-[-10px]'>
         <AvatarUploader />
       </div>
 
-      {/* Контент историй */}
-      <div className="overflow-hidden w-full">
+      <div className='overflow-hidden w-full'>
         <div
-          className="flex gap-4 transition-transform duration-300 ease-in-out pt-[10px]"
+          className='flex gap-4 transition-transform duration-300 ease-in-out pt-[10px]'
           style={{
             transform: `translateX(-${(currentIndex * 100) / itemsPerPage}%)`,
           }}
         >
-          {users.map((user) => (
+          {users.map(user => (
             <div
               key={user.userId}
-              onClick={() => {
-                onOpen()
-                giveId(user.userId)
-              }}
-              className="flex flex-col items-center text-center min-w-[60px] max-w-[60px] cursor-pointer"
+              onClick={() => handleStoryClick(user.userId)}
+              className='flex flex-col items-center text-center min-w-[60px] max-w-[60px] cursor-pointer'
             >
-              <div className="relative w-[60px] h-[60px] rounded-full p-[2px] bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 shadow-md">
+              <div
+                className={`relative w-[60px] h-[60px] rounded-full p-[2px] shadow-md ${
+                  viewedStories.includes(user.userId)
+                    ? 'bg-gray-400' 
+                    : 'bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600' 
+                }`}
+              >
                 {user.userImage ? (
                   <img
                     src={API_IMAGE + '/' + user.userImage}
                     alt={user.userName}
-                    className="w-full h-full rounded-full object-cover bg-white dark:bg-gray-900 p-[2px]"
+                    className='w-full h-full rounded-full object-cover bg-white dark:bg-gray-900 p-[2px]'
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-blue-500 text-white font-bold text-lg rounded-full">
-                    {user.userName.charAt(0).toUpperCase()}
+                  <div className='w-full h-full flex items-center justify-center bg-blue-500 text-white font-bold text-lg rounded-full'>
+                    {user?.userName?.charAt(0).toUpperCase()}
                   </div>
                 )}
               </div>
-              <p className="mt-2 text-xs text-gray-700 dark:text-gray-300 truncate w-full">
-                {user.userName}
+              <p className='mt-2 text-xs text-gray-700 dark:text-gray-300 truncate w-full'>
+                {localStorage.getItem('userID') == user.userId ? 'ВЫ' : user.userName}
               </p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Кнопка Вперёд */}
       <button
         onClick={handleNext}
         disabled={currentIndex + itemsPerPage >= totalItems}

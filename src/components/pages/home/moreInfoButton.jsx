@@ -8,7 +8,6 @@ const MoreMenuModal = ({ isOpen, onClose }) => {
   const [animateMenu, setAnimateMenu] = useState(false);
   const [animateSuccess, setAnimateSuccess] = useState(false);
 
-  // Анимация меню при открытии
   useEffect(() => {
     if (isOpen) setAnimateMenu(true);
     else setAnimateMenu(false);
@@ -43,7 +42,6 @@ const MoreMenuModal = ({ isOpen, onClose }) => {
 
   return (
     <>
-      {/* Основная модалка — меню */}
       {isOpen && (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
           <div
@@ -86,7 +84,6 @@ const MoreMenuModal = ({ isOpen, onClose }) => {
         </div>
       )}
 
-      {/* Модалка успеха */}
       {successModalOpen && (
         <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/30 backdrop-blur-sm p-4">
           <div
