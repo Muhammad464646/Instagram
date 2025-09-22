@@ -8,16 +8,32 @@ import { useEffect, useState } from 'react'
 const UserRecommendations = () => {
   const { users, fetchUsers, followToUser } = usePostStore()
   const [isFetching, setIsFetching] = useState(false)
-  const filteredUsers = users
   const [getAllUser, setGetAllUser] = useState(10)
+  const [isClient, setIsClient] = useState(false)
 
-  useEffect(() => {	
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
+
+  useEffect(() => {
+    if (!isClient) return
+
     setIsFetching(true)
     fetchUsers(getAllUser).finally(() => setIsFetching(false))
-    const sid = JSON.parse(
-      atob(localStorage.getItem('access_token')?.split('.')[1])
-    )?.sid
-  }, [getAllUser])
+
+    try {
+      const token = localStorage.getItem('access_token')
+      if (token) {
+        const payload = JSON.parse(atob(token.split('.')[1]))
+        const sid = payload?.sid
+        // можно использовать sid, если нужно
+      }
+    } catch (e) {
+      console.error('Ошибка при чтении access_token из localStorage', e)
+    }
+  }, [getAllUser, isClient])
+
+  const filteredUsers = users || []
 
   return (
     <div className='border-b border-gray-200 dark:border-gray-700 p-4 max-sm:p-0 mt-[30px] bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200'>
@@ -49,7 +65,11 @@ const UserRecommendations = () => {
           {filteredUsers.map(user => (
             <div key={user.id} className='flex items-center space-x-3'>
               <img
-                src={user.avatar==''||user.avatar==null?"https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png":`${API_IMAGE}/${user.avatar}`}
+                src={
+                  !user.avatar
+                    ? "https://cdn.pixabay.com/photo/2023/02/18/11/00/icon-7797704_640.png"
+                    : `${API_IMAGE}/${user.avatar}`
+                }
                 alt={user.userName}
                 width={40}
                 height={40}
@@ -60,7 +80,7 @@ const UserRecommendations = () => {
                   <p className='font-semibold text-sm'>{user.userName}</p>
                 </Link>
                 <p className='text-xs text-gray-500 dark:text-gray-400'>
-                  Подписаны {user.fullName.split(' ').slice(0, 2).join(' ')} и ещё...
+                  Подписаны {user.fullName?.split(' ').slice(0, 2).join(' ')} и ещё...
                 </p>
               </div>
               <button

@@ -1,3 +1,5 @@
+"use client";
+
 import { create } from "zustand";
 
 export const useChatStore2 = create((set) => ({
@@ -10,10 +12,10 @@ export const useChatStore2 = create((set) => ({
   getChatById: async (chatId) => {
     set({ loading: true, error: null });
     try {
-      let token = null;
-      if (typeof window !== "undefined") {
-        token = localStorage.getItem("access_token");
-      }
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("access_token")
+          : null;
 
       const res = await fetch(
         `http://37.27.29.18:8003/Chat/get-chat-by-id?chatId=${chatId}`,
@@ -21,7 +23,7 @@ export const useChatStore2 = create((set) => ({
           method: "GET",
           headers: {
             accept: "*/*",
-            Authorization: `Bearer ${token}`,
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
         }
       );
@@ -38,24 +40,22 @@ export const useChatStore2 = create((set) => ({
   sendMessage: async ({ chatId, messageText, file }) => {
     set({ loading: true, error: null });
     try {
-      let token = null;
-      if (typeof window !== "undefined") {
-        token = localStorage.getItem("access_token");
-      }
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("access_token")
+          : null;
 
       const formData = new FormData();
       formData.append("ChatId", chatId);
       formData.append("MessageText", messageText || "");
       if (file) {
         formData.append("File", file);
-      } else {
-        formData.append("File", "");
       }
 
       const res = await fetch(`http://37.27.29.18:8003/Chat/send-message`, {
         method: "PUT",
         headers: {
-          Authorization: `Bearer ${token}`,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: formData,
       });
@@ -63,7 +63,6 @@ export const useChatStore2 = create((set) => ({
       if (!res.ok) throw new Error("Failed to send message");
 
       const result = await res.json();
-
       set({ loading: false });
 
       return result.data;
@@ -75,12 +74,11 @@ export const useChatStore2 = create((set) => ({
 
   getProfile: async () => {
     set({ loading: true, error: null });
-
     try {
-      let token = null;
-      if (typeof window !== "undefined") {
-        token = localStorage.getItem("access_token");
-      }
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("access_token")
+          : null;
 
       const res = await fetch(
         "http://37.27.29.18:8003/UserProfile/get-my-profile",
@@ -88,14 +86,12 @@ export const useChatStore2 = create((set) => ({
           method: "GET",
           headers: {
             accept: "*/*",
-            Authorization: `Bearer ${token}`,
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
         }
       );
 
-      if (!res.ok) {
-        throw new Error("Failed to fetch profile");
-      }
+      if (!res.ok) throw new Error("Failed to fetch profile");
 
       const result = await res.json();
       set({ profile: result.data, loading: false });
@@ -103,21 +99,22 @@ export const useChatStore2 = create((set) => ({
       set({ error: err.message, loading: false });
     }
   },
+
   deleteMessage: async (messageId) => {
     set({ loading: true, error: null });
     try {
-      let token = null;
-      if (typeof window !== "undefined") {
-        token = localStorage.getItem("access_token");
-      }
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("access_token")
+          : null;
 
       const res = await fetch(
         `http://37.27.29.18:8003/Chat/delete-message?massageId=${messageId}`,
         {
           method: "DELETE",
           headers: {
-            Authorization: `Bearer ${token}`,
             accept: "*/*",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
         }
       );
@@ -127,7 +124,9 @@ export const useChatStore2 = create((set) => ({
       const result = await res.json();
 
       set((state) => ({
-        chatById: state.chatById?.filter((msg) => msg.messageId !== messageId),
+        chatById: state.chatById?.filter(
+          (msg) => msg.messageId !== messageId
+        ),
         loading: false,
       }));
 
