@@ -6,7 +6,8 @@ const DarkMode = () => {
 
     return (
         <div className="flex justify-between items-center">
-            <span className="text-base">Переключить тему</span>
+            <span className="text-base">Переключить тему </span>
+          
             <label className="relative inline-flex items-center cursor-pointer">
                 <input
                     type="checkbox"

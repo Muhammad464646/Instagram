@@ -17,7 +17,6 @@ const usePostStore = create((set, get) => ({
 
 	getCurrentlyPlayingPostId: () => get().currentlyPlayingPostId,
 
-
 	toggleLike: async postId => {
 		set(state => {
 			const updatedPosts = state.posts.map(post =>
@@ -32,13 +31,7 @@ const usePostStore = create((set, get) => ({
 			return { posts: updatedPosts }
 		})
 		try {
-			const currentPost = get().posts.find(p => p.postId === postId)
-
-			if (currentPost?.postLike) {
-				await axiosRequest.post(`/Post/like-post?postId=${postId}`)
-			} else {
-				await axiosRequest.post(`/Post/like-post?postId=${postId}`)
-			}
+			await axiosRequest.post(`/Post/like-post?postId=${postId}`)
 		} catch (err) {
 			console.error('Ошибка при изменении избранного:', err)
 			set(state => ({
@@ -60,7 +53,11 @@ const usePostStore = create((set, get) => ({
 					: post
 			),
 		}))
-		await axiosRequest.post(`/Post/add-post-favorite`, { postId: postId })
+		try {
+			await axiosRequest.post(`/Post/add-post-favorite`, { postId })
+		} catch (err) {
+			console.error('Ошибка при добавлении в избранное:', err)
+		}
 	},
 
 	fetchPosts: async () => {
@@ -72,28 +69,23 @@ const usePostStore = create((set, get) => ({
 			set({ error: 'Ошибка загрузки постов', loading: false })
 		}
 	},
+
 	fetchStories: async () => {
 		try {
-			const response = await axiosRequest.get(
-				`/Story/get-stories?PageSize=9999`
-			)
-
+			const response = await axiosRequest.get(`/Story/get-stories?PageSize=9999`)
 			const filtered = response.data.map(el => ({
 				...el,
 				localUrl: '',
 			}))
-
-
 			set({ stories: filtered, loading: false })
 		} catch (err) {
 			set({ error: 'Ошибка загрузки постов', loading: false })
 		}
 	},
+
 	fetchUsers: async (user = 10) => {
 		try {
-			const response = await axiosRequest.get(
-				`/User/get-users?PageSize=${user}`
-			)
+			const response = await axiosRequest.get(`/User/get-users?PageSize=${user}`)
 			const usersData = response.data.data
 
 			if (!Array.isArray(usersData)) {
@@ -105,7 +97,6 @@ const usePostStore = create((set, get) => ({
 					const resFollow = await axiosRequest.get(
 						`/UserProfile/get-is-follow-user-profile-by-id?followingUserId=${element.id}`
 					)
-
 					return {
 						...element,
 						isSubscriber: !!resFollow.data.data.isSubscriber,
@@ -121,18 +112,28 @@ const usePostStore = create((set, get) => ({
 	},
 
 	addComment: async comment => {
-		const sid = JSON.parse(
-			atob(localStorage.getItem('access_token')?.split('.')[1])
-		)?.sid
+		let sid = null
+		let name = null
+
+		if (typeof window !== 'undefined') {
+			const token = localStorage.getItem('access_token')
+			if (token) {
+				try {
+					const payload = JSON.parse(atob(token.split('.')[1]))
+					sid = payload?.sid
+					name = payload?.name
+				} catch (e) {
+					console.error('Ошибка при парсинге токена:', e)
+				}
+			}
+		}
 
 		const newComment = {
-			postCommentId: Date.now(), // или crypto.randomUUID()
+			postCommentId: Date.now(),
 			userId: sid,
-			userName: JSON.parse(
-				atob(localStorage.getItem('access_token')?.split('.')[1])
-			)?.name,
+			userName: name,
 			userImage: 'bfc78865-5de7-449c-8f06-a030a721dc3b.png',
-			dateCommented: new Date().toISOString(), // текущая дата
+			dateCommented: new Date().toISOString(),
 			comment: comment.comment,
 		}
 
@@ -142,22 +143,19 @@ const usePostStore = create((set, get) => ({
 					? {
 							...post,
 							comments: [newComment, ...(post.comments || [])],
-							commentCount: (post.commentCount = post.commentCount + 1),
+							commentCount: post.commentCount + 1,
 					  }
 					: post
 			),
 		}))
 
-
 		try {
 			await axiosRequest.post('/Post/add-comment', comment)
-			// set({ loading: false })
-			// await get().fetchPosts()
 		} catch (err) {
-			set({ error: 'Ошибка загрузки постов', loading: false })
-			// Опционально: откатить optimistic update
+			set({ error: 'Ошибка добавления комментария', loading: false })
 		}
 	},
+
 	followToUser: async (userId, isSubscriber) => {
 		set(state => ({
 			users: state.users.map(user =>
@@ -167,19 +165,14 @@ const usePostStore = create((set, get) => ({
 
 		try {
 			if (isSubscriber) {
-			
-
 				await axiosRequest.delete(
 					`/FollowingRelationShip/delete-following-relation-ship?followingUserId=${userId}`
 				)
 			} else {
-				
 				await axiosRequest.post(
 					`/FollowingRelationShip/add-following-relation-ship?followingUserId=${userId}`
 				)
 			}
-
-		
 		} catch (err) {
 			console.error(err)
 			set({ error: 'Ошибка обновления подписки', loading: false })
@@ -190,20 +183,17 @@ const usePostStore = create((set, get) => ({
 			}))
 		}
 	},
+
 	addStory: async stories => {
-		console.log(stories)
-		stories.forEach((value, key) => {
-			console.log(key, value)
-		})
-get().fetchStories()
 		try {
 			await axiosRequest.post(`/Story/AddStories`, stories)
+			get().fetchStories()
 		} catch (error) {
 			console.error(error)
 		}
 	},
+
 	deleteStory: async id => {
-			
 		try {
 			await axiosRequest.delete(`/Story/DeleteStory?id=${id}`)
 			get().fetchStories()
@@ -212,4 +202,5 @@ get().fetchStories()
 		}
 	},
 }))
+
 export default usePostStore

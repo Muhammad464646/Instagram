@@ -10,14 +10,18 @@ export const useChatStore = create((set, get) => ({
   getChats: async () => {
     set({ loading: true, error: null });
     try {
-      let token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("access_token")
-          : null;
+      let token = null;
+      if (typeof window !== "undefined") {
+        try {
+          token = localStorage.getItem("access_token");
+        } catch (e) {
+          console.error("Ошибка чтения токена:", e);
+        }
+      }
 
       const res = await fetch("http://37.27.29.18:8003/Chat/get-chats", {
         method: "GET",
-        headers: { accept: "*/*", Authorization: `Bearer ${token}` },
+        headers: { accept: "*/*", Authorization: token ? `Bearer ${token}` : "" },
       });
 
       if (!res.ok) throw new Error("Failed to fetch chats");
@@ -32,18 +36,19 @@ export const useChatStore = create((set, get) => ({
   getProfile: async () => {
     set({ loading: true, error: null });
     try {
-      let token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("access_token")
-          : null;
-
-      const res = await fetch(
-        "http://37.27.29.18:8003/UserProfile/get-my-profile",
-        {
-          method: "GET",
-          headers: { accept: "*/*", Authorization: `Bearer ${token}` },
+      let token = null;
+      if (typeof window !== "undefined") {
+        try {
+          token = localStorage.getItem("access_token");
+        } catch (e) {
+          console.error("Ошибка чтения токена:", e);
         }
-      );
+      }
+
+      const res = await fetch("http://37.27.29.18:8003/UserProfile/get-my-profile", {
+        method: "GET",
+        headers: { accept: "*/*", Authorization: token ? `Bearer ${token}` : "" },
+      });
 
       if (!res.ok) throw new Error("Failed to fetch profile");
 
@@ -57,18 +62,19 @@ export const useChatStore = create((set, get) => ({
   getUsers: async () => {
     set({ loading: true, error: null });
     try {
-      let token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("access_token")
-          : null;
-
-      const res = await fetch(
-        "http://37.27.29.18:8003/User/get-users?PageSize=500",
-        {
-          method: "GET",
-          headers: { accept: "*/*", Authorization: `Bearer ${token}` },
+      let token = null;
+      if (typeof window !== "undefined") {
+        try {
+          token = localStorage.getItem("access_token");
+        } catch (e) {
+          console.error("Ошибка чтения токена:", e);
         }
-      );
+      }
+
+      const res = await fetch("http://37.27.29.18:8003/User/get-users?PageSize=500", {
+        method: "GET",
+        headers: { accept: "*/*", Authorization: token ? `Bearer ${token}` : "" },
+      });
 
       if (!res.ok) throw new Error("Failed to fetch users");
 
@@ -82,16 +88,20 @@ export const useChatStore = create((set, get) => ({
   deleteChat: async (chatId) => {
     set({ loading: true, error: null });
     try {
-      let token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("access_token")
-          : null;
+      let token = null;
+      if (typeof window !== "undefined") {
+        try {
+          token = localStorage.getItem("access_token");
+        } catch (e) {
+          console.error("Ошибка чтения токена:", e);
+        }
+      }
 
       const res = await fetch(
         `http://37.27.29.18:8003/Chat/delete-chat?chatId=${chatId}`,
         {
           method: "DELETE",
-          headers: { accept: "*/*", Authorization: `Bearer ${token}` },
+          headers: { accept: "*/*", Authorization: token ? `Bearer ${token}` : "" },
         }
       );
 
@@ -109,16 +119,20 @@ export const useChatStore = create((set, get) => ({
   createChat: async (receiverUserId) => {
     set({ loading: true, error: null });
     try {
-      let token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("access_token")
-          : null;
+      let token = null;
+      if (typeof window !== "undefined") {
+        try {
+          token = localStorage.getItem("access_token");
+        } catch (e) {
+          console.error("Ошибка чтения токена:", e);
+        }
+      }
 
       const res = await fetch(
         `http://37.27.29.18:8003/Chat/create-chat?receiverUserId=${receiverUserId}`,
         {
           method: "POST",
-          headers: { accept: "*/*", Authorization: `Bearer ${token}` },
+          headers: { accept: "*/*", Authorization: token ? `Bearer ${token}` : "" },
         }
       );
 

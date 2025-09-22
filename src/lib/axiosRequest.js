@@ -1,37 +1,44 @@
-"use client";
+"use client"
 
-import { API } from "@/utils/config";
-import axios from "axios";
+import { API } from "@/utils/config"
+import axios from "axios"
 
 const axiosRequest = axios.create({
-  baseURL: API
-});
+  baseURL: API,
+})
 
-// 🔐 Илова кардани токен ба ҳар запрос
+// 🔐 Добавляем токен к каждому запросу
 axiosRequest.interceptors.request.use(
   (config) => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("access_token");
-      if (token) {
-        config.headers["Authorization"] = `Bearer ${token}`;
+      try {
+        const token = localStorage.getItem("access_token")
+        if (token) {
+          config.headers["Authorization"] = `Bearer ${token}`
+        }
+      } catch (e) {
+        console.error("Ошибка при получении токена:", e)
       }
     }
-    return config;
+    return config
   },
   (error) => Promise.reject(error)
-);
+)
 
-// ❌ Агар токен нодуруст ё 401 шавад — logout ва гузаштан ба login
+// ❌ Если токен невалидный или 401 → logout + redirect
 axiosRequest.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && typeof window !== "undefined") {
-      localStorage.removeItem("access_token");
-      window.location.href = "/login";
+    if (typeof window !== "undefined" && error.response?.status === 401) {
+      try {
+        localStorage.removeItem("access_token")
+      } catch (e) {
+        console.error("Ошибка при очистке токена:", e)
+      }
+      window.location.href = "/login"
     }
-
-    return Promise.reject(error);
+    return Promise.reject(error)
   }
-);
+)
 
-export default axiosRequest;
+export default axiosRequest

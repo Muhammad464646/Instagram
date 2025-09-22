@@ -2,23 +2,23 @@ import axiosRequest from "@/lib/axiosRequest";
 import axios from "axios";
 import { create } from "zustand";
 
+const isBrowser = typeof window !== "undefined";
+
 export const useData = create((set, get) => ({
   data: [],
   isLoading: false,
   isFetching: false,
+
   GetReels: async () => {
     const { isFetching } = get();
     if (isFetching) return;
     set({ isLoading: true, isFetching: true });
     try {
       const response = await axiosRequest.get("/Post/get-reels?PageSize=99999");
-      console.log("Response from /Post/get-reels:", response);
       const { data } = response;
       set({ data: data.data });
-      set({ isLoading: false });
     } catch (error) {
       console.error("Error in GetReels:", error);
-      set({ isLoading: false });
     } finally {
       set({ isLoading: false, isFetching: false });
     }
@@ -32,9 +32,7 @@ export const useData = create((set, get) => ({
           return {
             ...reel,
             postLike: liked,
-            postLikeCount: liked
-              ? reel.postLikeCount + 1
-              : reel.postLikeCount - 1,
+            postLikeCount: liked ? reel.postLikeCount + 1 : reel.postLikeCount - 1,
           };
         }
         return reel;
@@ -43,7 +41,6 @@ export const useData = create((set, get) => ({
 
     try {
       await axiosRequest.post(`/Post/like-post?postId=${id}`);
-      set({ isLoading: false });
     } catch (error) {
       console.error(error);
     }
@@ -58,6 +55,7 @@ export const useData = create((set, get) => ({
   },
 
   AddComment: async (comment) => {
+    if (!isBrowser) return; // безопасно для SSR
     const token = localStorage.getItem("access_token");
     if (!token) return;
 
@@ -73,6 +71,7 @@ export const useData = create((set, get) => ({
       dateCommented: new Date().toISOString(),
       comment: comment.comment,
     };
+
     set((state) => ({
       data: (state.data || []).map((post) =>
         post.postId === comment.postId
@@ -91,20 +90,18 @@ export const useData = create((set, get) => ({
         comment: comment.comment,
       });
     } catch (err) {
-      set({ error: "Ошибка загрузки комментария", loading: false });
+      console.error("Ошибка загрузки комментария:", err);
     }
   },
 
-  DeleteCommet: async (Id,reelsId) => {
-    console.log('yes');
-    
+  DeleteCommet: async (Id, reelsId) => {
     set((state) => ({
       data: (state.data || []).map((post) =>
         post.postId === reelsId
           ? {
               ...post,
-              comments:post.comments.filter((er)=>er.postCommentId!=Id) ,
-              commentCount: (post.commentCount || 0) - 1 ,
+              comments: post.comments.filter((er) => er.postCommentId !== Id),
+              commentCount: (post.commentCount || 0) - 1,
             }
           : post
       ),
@@ -122,6 +119,8 @@ export const useData = create((set, get) => ({
         post.userId === userId ? { ...post, isSubscriber: !isSubscriber } : post
       ),
     }));
+
+    if (!isBrowser) return;
 
     try {
       const token = localStorage.getItem("access_token");
@@ -145,17 +144,20 @@ export const useData = create((set, get) => ({
       }));
     }
   },
+
   ToggleFavorite: async (postId) => {
     set((state) => ({
       data: state.data.map((post) =>
-        post.postId === postId
-          ? {
-              ...post,
-              postFavorite: !post.postFavorite,
-            }
-          : post
+        post.postId === postId ? { ...post, postFavorite: !post.postFavorite } : post
       ),
     }));
-    await axiosRequest.post(`/Post/add-post-favorite`, { postId: postId });
+
+    if (!isBrowser) return;
+
+    try {
+      await axiosRequest.post(`/Post/add-post-favorite`, { postId });
+    } catch (err) {
+      console.error("Ошибка сохранения поста в избранное:", err);
+    }
   },
 }));

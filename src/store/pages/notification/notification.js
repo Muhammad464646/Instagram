@@ -7,35 +7,38 @@ export const useSubscribers = create((set, get) => ({
   error: null,
 
   getSubscribers: async () => {
-    set({ loading: false, error: null });
+    set({ loading: true, error: null });
 
     try {
-      const { data } = await axiosRequest.get(
-        `/FollowingRelationShip/get-subscribers?UserId=${localStorage.getItem(
-          "userID"
-        )}`
-      );
-      console.log(data.data);
-      
-      const followedCheckData = await Promise.all(
-				data.data.map(async element => {
-					const resFollow = await axiosRequest.get(
-						`/UserProfile/get-is-follow-user-profile-by-id?followingUserId=${element.userShortInfo.userId}`
-					)
+      let userId = null;
+      if (typeof window !== "undefined") {
+        userId = localStorage.getItem("userID");
+      }
+      if (!userId) {
+        set({ loading: false });
+        return;
+      }
 
-					return {
-						...element,
+      const { data } = await axiosRequest.get(
+        `/FollowingRelationShip/get-subscribers?UserId=${userId}`
+      );
+
+      const followedCheckData = await Promise.all(
+        data.data.map(async (element) => {
+          const resFollow = await axiosRequest.get(
+            `/UserProfile/get-is-follow-user-profile-by-id?followingUserId=${element.userShortInfo.userId}`
+          );
+
+          return {
+            ...element,
             userShortInfo: {
               ...element.userShortInfo,
               isSubscriber: !!resFollow.data.data.isSubscriber,
             },
-					}
-				})
-			)
+          };
+        })
+      );
 
-
-    
-      
       set({ data: followedCheckData, loading: false });
     } catch (err) {
       console.error("Ошибка загрузки подписчиков:", err);
@@ -57,7 +60,7 @@ export const useSubscribers = create((set, get) => ({
           : user
       ),
     }));
-console.log(userId, isSubscriber);
+    console.log(userId, isSubscriber);
 
     try {
       if (isSubscriber) {
@@ -65,15 +68,13 @@ console.log(userId, isSubscriber);
         await axiosRequest.delete(
           `/FollowingRelationShip/delete-following-relation-ship?followingUserId=${userId}`
         );
-        get().getSubscribers()
+        get().getSubscribers();
       } else {
         // подписка
         await axiosRequest.post(
           `/FollowingRelationShip/add-following-relation-ship?followingUserId=${userId}`
         );
-        get().getSubscribers()
-
-
+        get().getSubscribers();
       }
     } catch (err) {
       console.error("Ошибка обновления подписки:", err);
@@ -95,20 +96,27 @@ console.log(userId, isSubscriber);
     }
   },
 }));
-export const usePosts = create((set, get) => ({
+
+export const usePosts = create((set) => ({
   data: [],
   loading: false,
   error: null,
 
-  // Получаем подписчиков
   getPosts: async () => {
     set({ loading: true, error: null });
 
     try {
+      let userId = null;
+      if (typeof window !== "undefined") {
+        userId = localStorage.getItem("userID");
+      }
+      if (!userId) {
+        set({ loading: false });
+        return;
+      }
+
       const { data } = await axiosRequest.get(
-        `/Post/get-post-by-id?id=${localStorage.getItem(
-          "userID"
-        )}`
+        `/Post/get-post-by-id?id=${userId}`
       );
       set({ data: data.data, loading: false });
     } catch (err) {

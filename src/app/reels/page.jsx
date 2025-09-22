@@ -131,7 +131,7 @@ export default function Reals() {
   }, []);
 
   return (
-    <section className="bg-[#000000] md:bg-[white] w-[100%] h-[90vh] md:h-[100vh] flex justify-center">
+    <section className="bg-[#000000] md:bg-[white] dark:bg-gray-900 dark:text-white w-[100%] h-[90vh] md:h-[100vh] flex justify-center">
       {isModalOpen && activePost && (
         <ComentModal post={activePost} onClose={() => setIsModalOpen(false)} />
       )}
@@ -158,7 +158,7 @@ export default function Reals() {
               key={user.postId}
               className="min-h-[92vh] relative md:min-h-[696px] md:w-[490px] flex md:gap-[30px] items-center snap-center "
             >
-              <div className="MainReelsDiv  relative h-full w-[100%] md:w-[80%] bg-[black] md:bg-[#d3d3d3] flex items-center justify-center overflow-hidden  shadow-[#464646]">
+              <div className="MainReelsDiv  relative h-full w-[100%] md:w-[80%] bg-[black] md:bg-[#d3d3d3] dark:bg-gray-900 dark:text-white flex items-center justify-center overflow-hidden  shadow-[#464646]">
                 <div className="absolutem  -inset-10 bg-[black] md:bg-gradient-to-b from-[#a7a7a7] via-[#ffffff] to-[#8b8b8b] blur-xl "></div>
                 <video
                   ref={(el) => (videoRefs.current[index] = el)}
@@ -207,12 +207,12 @@ export default function Reals() {
 
                 {showPlayIcon[index] && (
                   <div
-                    className="animate-playIcon absolute w-[70px] h-[70px] rounded-full top-[300px] flex items-center justify-center bg-black/40 text-white"
+                    className="animate-playIcon absolute w-[70px] h-[70px] rounded-full top-[300px] flex items-center justify-center bg-black/40 text-white "
                     onClick={() => togglePlay(index)}
                   >
                     <svg
                       aria-label="Значок кнопки воспроизведения"
-                      className="x1lliihq x1n2onr6 xq3z1fi"
+                      className="x1lliihq x1n2onr6 xq3z1fi dark:bg-white/50"
                       fill="currentColor"
                       height="24"
                       role="img"

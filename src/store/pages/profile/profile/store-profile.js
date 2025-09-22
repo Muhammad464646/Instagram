@@ -1,6 +1,7 @@
 import axiosRequest from '@/lib/axiosRequest'
 import { create } from 'zustand'
 
+/** ----------------- PROFILES STORE ----------------- **/
 export const useProfiles = create(set => ({
 	data: null,
 	getMyProfileLoading: false,
@@ -9,10 +10,10 @@ export const useProfiles = create(set => ({
 	getMyProfile: async () => {
 		set({ getMyProfileLoading: true })
 		try {
-			const { data } = await axiosRequest.get(
-				'http://37.27.29.18:8003/UserProfile/get-my-profile'
-			)
+			const { data } = await axiosRequest.get('/UserProfile/get-my-profile')
 			set({ data: data.data })
+		} catch (err) {
+			console.error('Ошибка получения моего профиля:', err)
 		} finally {
 			set({ getMyProfileLoading: false })
 		}
@@ -21,18 +22,19 @@ export const useProfiles = create(set => ({
 	getUserProfile: async id => {
 		set({ getUserProfileLoading: true })
 		try {
-			const { data } = await axiosRequest.get(
-				'http://37.27.29.18:8003/UserProfile/get-user-profile-by-id?id=' + id
-			)
+			const { data } = await axiosRequest.get(`/UserProfile/get-user-profile-by-id?id=${id}`)
 			set({ data: data.data })
+		} catch (err) {
+			console.error('Ошибка получения профиля пользователя:', err)
 		} finally {
 			set({ getUserProfileLoading: false })
 		}
 	},
 }))
 
+/** ----------------- POSTS STORE ----------------- **/
 export const usePosts = create(set => ({
-	data: null,
+	data: [],
 	getMyPostsLoading: false,
 	getOtherPostsLoading: false,
 	getFollowingPostsLoading: false,
@@ -44,47 +46,45 @@ export const usePosts = create(set => ({
 	deleteCommentLoading: false,
 	addFavoriteLoading: false,
 
+	// Получить мои посты
 	get_my_Posts: async () => {
 		set({ getMyPostsLoading: true })
 		try {
-			const { data } = await axiosRequest.get(
-				'http://37.27.29.18:8003/Post/get-my-posts'
-			)
-			set({ data })
+			const { data } = await axiosRequest.get('/Post/get-my-posts')
+			set({ data: data.data || [] })
+		} catch (err) {
+			console.error('Ошибка загрузки моих постов:', err)
 		} finally {
 			set({ getMyPostsLoading: false })
 		}
 	},
 
+	// Получить чужие посты
 	get_other_Posts: async id => {
 		set({ getOtherPostsLoading: true })
 		try {
-			const { data } = await axiosRequest.get(
-				`http://37.27.29.18:8003/Post/get-posts?UserId=${id}`
-			)
-			set({ data: data.data })
+			const { data } = await axiosRequest.get(`/Post/get-posts?UserId=${id}`)
+			set({ data: data.data || [] })
+		} catch (err) {
+			console.error('Ошибка загрузки чужих постов:', err)
 		} finally {
 			set({ getOtherPostsLoading: false })
 		}
 	},
 
-
-	get_following_Posts: async ({
-		UserId,
-		PageNumber = 1,
-		PageSize = 10,
-	} = {}) => {
+	// Получить посты подписок
+	get_following_Posts: async ({ UserId, PageNumber = 1, PageSize = 10 } = {}) => {
 		set({ getFollowingPostsLoading: true })
 		try {
-			const { data } = await axios.get(
-				`http://37.27.29.18:8003/Post/get-following-post?UserId=${UserId}&PageNumber=${PageNumber}&PageSize=${PageSize}`,
+			const { data } = await axiosRequest.get(
+				`/Post/get-following-post?UserId=${UserId}&PageNumber=${PageNumber}&PageSize=${PageSize}`,
 				{
-					headers: {
-						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-					},
+					headers: { Authorization: `Bearer ${localStorage.getItem('access_token')}` },
 				}
 			)
-			set({ data: data.data })
+			set({ data: data.data || [] })
+		} catch (err) {
+			console.error('Ошибка загрузки постов подписок:', err)
 		} finally {
 			set({ getFollowingPostsLoading: false })
 		}
@@ -93,27 +93,18 @@ export const usePosts = create(set => ({
 	add_post: async (payload, pathname) => {
 		set({ addPostLoading: true })
 		try {
-			await axios.post('http://37.27.29.18:8003/Post/add-post', payload, {
+			await axiosRequest.post('/Post/add-post', payload, {
 				headers: {
 					Authorization: `Bearer ${localStorage.getItem('access_token')}`,
 					'Content-Type': 'multipart/form-data',
 				},
 			})
-			if (
-				pathname === '/profile' ||
-				pathname === '/profile/posts' ||
-				pathname === '/profile/saved'
-			) {
-				const { data } = await axios.get(
-					'http://37.27.29.18:8003/Post/get-my-posts',
-					{
-						headers: {
-							Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-						},
-					}
-				)
-				set({ data })
+			if (['/profile', '/profile/posts', '/profile/saved'].includes(pathname)) {
+				const { data } = await axiosRequest.get('/Post/get-my-posts')
+				set({ data: data.data || [] })
 			}
+		} catch (err) {
+			console.error('Ошибка добавления поста:', err)
 		} finally {
 			set({ addPostLoading: false })
 		}
@@ -122,10 +113,10 @@ export const usePosts = create(set => ({
 	delete_post: async id => {
 		set({ deletePostLoading: true })
 		try {
-			await axiosRequest.delete(
-				`http://37.27.29.18:8003/Post/delete-post?id=${id}`
-			)
-			set(state => ({ data: state.data?.filter(post => post.postId !== id) }))
+			await axiosRequest.delete(`/Post/delete-post?id=${id}`)
+			set(state => ({ data: state.data.filter(post => post.postId !== id) }))
+		} catch (err) {
+			console.error('Ошибка удаления поста:', err)
 		} finally {
 			set({ deletePostLoading: false })
 		}
@@ -134,9 +125,9 @@ export const usePosts = create(set => ({
 	like_post: async postId => {
 		set({ likePostLoading: true })
 		try {
-			// 👇 Сначала обновляем локальное состояние
+			// Локальное обновление
 			set(state => ({
-				data: state.data?.map(post =>
+				data: state.data.map(post =>
 					post.postId === postId
 						? {
 								...post,
@@ -146,20 +137,16 @@ export const usePosts = create(set => ({
 						: post
 				),
 			}))
-
-			// 👇 Потом отправляем запрос
-			await axiosRequest.post(
-				`http://37.27.29.18:8003/Post/like-post?postId=${postId}`
-			)
+			await axiosRequest.post(`/Post/like-post?postId=${postId}`)
 		} catch (err) {
-			// 👇 При ошибке — откатываем
+			// Откат
 			set(state => ({
-				data: state.data?.map(post =>
+				data: state.data.map(post =>
 					post.postId === postId
 						? {
 								...post,
-								postLike: !post.postLike, // возвращаем предыдущее значение
-								postLikeCount: post.postLikeCount + (post.postLike ? 1 : -1), // возвращаем предыдущий счётчик
+								postLike: !post.postLike,
+								postLikeCount: post.postLikeCount + (post.postLike ? 1 : -1),
 						  }
 						: post
 				),
@@ -173,47 +160,36 @@ export const usePosts = create(set => ({
 	view_post: async postId => {
 		set({ viewPostLoading: true })
 		try {
-			await axiosRequest.post(
-				`http://37.27.29.18:8003/Post/view-post?postId=${postId}`
-			)
+			await axiosRequest.post(`/Post/view-post?postId=${postId}`)
+		} catch (err) {
+			console.error('Ошибка просмотра поста:', err)
 		} finally {
 			set({ viewPostLoading: false })
 		}
 	},
 
-	add_comment: async comment => {
-		const sid = JSON.parse(
-			atob(localStorage.getItem('access_token')?.split('.')[1])
-		)
-
-		const newComment = {
-			postCommentId: Date.now(),
+	add_comment: async ({ postId, comment }) => {
+		const sid = JSON.parse(atob(localStorage.getItem('access_token')?.split('.')[1]))
+		const tempComment = {
+			postCommentId: Date.now() + Math.random(),
 			userId: sid?.sid,
-			userName: JSON.parse(
-				atob(localStorage.getItem('access_token')?.split('.')[1])
-			)?.name,
+			userName: sid?.name,
 			userImage: sid?.sub,
 			dateCommented: new Date().toISOString(),
-			comment: comment.comment,
+			comment,
 		}
-
 		set({ addCommentLoading: true })
 		try {
-			await axiosRequest.post(
-				`http://37.27.29.18:8003/Post/add-comment`,
-				comment
-			)
+			await axiosRequest.post('/Post/add-comment', { postId, comment })
 			set(state => ({
-				data: state.data?.map(post =>
-					post.postId === comment.postId
-						? {
-								...post,
-								comments: [...post.comments, newComment],
-								commentCount: post.commentCount + 1,
-						  }
+				data: state.data.map(post =>
+					post.postId === postId
+						? { ...post, comments: [...post.comments, tempComment], commentCount: post.commentCount + 1 }
 						: post
 				),
 			}))
+		} catch (err) {
+			console.error('Ошибка добавления комментария:', err)
 		} finally {
 			set({ addCommentLoading: false })
 		}
@@ -222,9 +198,9 @@ export const usePosts = create(set => ({
 	delete_comment: async commentId => {
 		set({ deleteCommentLoading: true })
 		try {
-			await axiosRequest.delete(
-				`http://37.27.29.18:8003/Post/delete-comment?commentId=${commentId}`
-			)
+			await axiosRequest.delete(`/Post/delete-comment?commentId=${commentId}`)
+		} catch (err) {
+			console.error('Ошибка удаления комментария:', err)
 		} finally {
 			set({ deleteCommentLoading: false })
 		}
@@ -233,59 +209,44 @@ export const usePosts = create(set => ({
 	add_post_favorite: async postId => {
 		set({ addFavoriteLoading: true })
 		try {
-			// 👇 Сначала обновляем локально
 			set(state => ({
-				data: state.data?.map(post =>
-					post.postId === postId
-						? { ...post, postFavorite: !post.postFavorite }
-						: post
+				data: state.data.map(post =>
+					post.postId === postId ? { ...post, postFavorite: !post.postFavorite } : post
 				),
 			}))
-
-			// 👇 Потом отправляем запрос
-			await axiosRequest.post(
-				`http://37.27.29.18:8003/Post/add-post-favorite`,
-				{ postId }
-			)
+			await axiosRequest.post('/Post/add-post-favorite', { postId })
 		} catch (err) {
-			// 👇 При ошибке — откатываем
+			// откат
 			set(state => ({
-				data: state.data?.map(post =>
-					post.postId === postId
-						? { ...post, postFavorite: !post.postFavorite }
-						: post
+				data: state.data.map(post =>
+					post.postId === postId ? { ...post, postFavorite: !post.postFavorite } : post
 				),
 			}))
-			console.error('Ошибка сохранения:', err)
+			console.error('Ошибка добавления в избранное:', err)
 		} finally {
 			set({ addFavoriteLoading: false })
 		}
 	},
 }))
 
+/** ----------------- MY PROFILE STORE ----------------- **/
 export const useMy_Profile = create(set => ({
-	subscribers: null,
-	subscribtions: null,
-	MYsubscribtions: null,
+	subscribers: [],
+	subscribtions: [],
+	MYsubscribtions: [],
 	getSubscribtionsLoading: false,
 	getSubscribersLoading: false,
 	followUserLoading: {},
 	dontFollowUserLoading: {},
 
 	followUser: async id => {
-		set(state => ({
-			followUserLoading: { ...state.followUserLoading, [id]: true },
-		}))
+		set(state => ({ followUserLoading: { ...state.followUserLoading, [id]: true } }))
 		try {
-			await axiosRequest.post(
-				'http://37.27.29.18:8003/FollowingRelationShip/add-following-relation-ship?followingUserId=' +
-					id
-			)
-			const { data } = await axiosRequest.get(
-				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
-					localStorage.getItem('userID')
-			)
-			set({ MYsubscribtions: data?.data })
+			await axiosRequest.post(`/FollowingRelationShip/add-following-relation-ship?followingUserId=${id}`)
+			const { data } = await axiosRequest.get(`/FollowingRelationShip/get-subscriptions?UserId=${localStorage.getItem('userID')}`)
+			set({ MYsubscribtions: data.data })
+		} catch (err) {
+			console.error('Ошибка подписки:', err)
 		} finally {
 			set(state => {
 				const loading = { ...state.followUserLoading }
@@ -296,19 +257,13 @@ export const useMy_Profile = create(set => ({
 	},
 
 	dontFollowUser: async id => {
-		set(state => ({
-			dontFollowUserLoading: { ...state.dontFollowUserLoading, [id]: true },
-		}))
+		set(state => ({ dontFollowUserLoading: { ...state.dontFollowUserLoading, [id]: true } }))
 		try {
-			await axiosRequest.delete(
-				'http://37.27.29.18:8003/FollowingRelationShip/delete-following-relation-ship?followingUserId=' +
-					id
-			)
-			const { data } = await axiosRequest.get(
-				'http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=' +
-					localStorage.getItem('userID')
-			)
-			set({ MYsubscribtions: data?.data })
+			await axiosRequest.delete(`/FollowingRelationShip/delete-following-relation-ship?followingUserId=${id}`)
+			const { data } = await axiosRequest.get(`/FollowingRelationShip/get-subscriptions?UserId=${localStorage.getItem('userID')}`)
+			set({ MYsubscribtions: data.data })
+		} catch (err) {
+			console.error('Ошибка отписки:', err)
 		} finally {
 			set(state => {
 				const loading = { ...state.dontFollowUserLoading }
@@ -321,25 +276,19 @@ export const useMy_Profile = create(set => ({
 	updateSubscriptionState: (userId, isFollow) =>
 		set(state => ({
 			MYsubscribtions: isFollow
-				? [...(state.MYsubscribtions || []), { userShortInfo: { userId } }]
-				: (state.MYsubscribtions || []).filter(
-						u => u.userShortInfo?.userId !== userId
-				  ),
+				? [...state.MYsubscribtions, { userShortInfo: { userId } }]
+				: state.MYsubscribtions.filter(u => u.userShortInfo.userId !== userId),
 		})),
 
 	getSubscribtions: async (pathname, id) => {
 		set({ getSubscribtionsLoading: true })
 		try {
 			const { data } = await axiosRequest.get(
-				`http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=${
-					!['/profile/posts', '/profile/saved', '/profile/tagged'].includes(
-						pathname
-					)
-						? id
-						: localStorage.getItem('userID')
-				}`
+				`/FollowingRelationShip/get-subscriptions?UserId=${!['/profile/posts', '/profile/saved', '/profile/tagged'].includes(pathname) ? id : localStorage.getItem('userID')}`
 			)
-			set({ subscribtions: data?.data })
+			set({ subscribtions: data.data })
+		} catch (err) {
+			console.error('Ошибка получения подписок:', err)
 		} finally {
 			set({ getSubscribtionsLoading: false })
 		}
@@ -348,12 +297,10 @@ export const useMy_Profile = create(set => ({
 	getMySubscribtions: async () => {
 		set({ getSubscribtionsLoading: true })
 		try {
-			const { data } = await axiosRequest.get(
-				`http://37.27.29.18:8003/FollowingRelationShip/get-subscriptions?UserId=${localStorage.getItem(
-					'userID'
-				)}`
-			)
-			set({ MYsubscribtions: data?.data })
+			const { data } = await axiosRequest.get(`/FollowingRelationShip/get-subscriptions?UserId=${localStorage.getItem('userID')}`)
+			set({ MYsubscribtions: data.data })
+		} catch (err) {
+			console.error('Ошибка получения моих подписок:', err)
 		} finally {
 			set({ getSubscribtionsLoading: false })
 		}
@@ -363,201 +310,150 @@ export const useMy_Profile = create(set => ({
 		set({ getSubscribersLoading: true })
 		try {
 			const { data } = await axiosRequest.get(
-				`http://37.27.29.18:8003/FollowingRelationShip/get-subscribers?UserId=${
-					!['/profile/posts', '/profile/saved', '/profile/tagged'].includes(
-						pathname
-					)
-						? id
-						: localStorage.getItem('userID')
-				}`
+				`/FollowingRelationShip/get-subscribers?UserId=${!['/profile/posts', '/profile/saved', '/profile/tagged'].includes(pathname) ? id : localStorage.getItem('userID')}`
 			)
-			set({ subscribers: data?.data })
+			set({ subscribers: data.data })
+		} catch (err) {
+			console.error('Ошибка получения подписчиков:', err)
 		} finally {
 			set({ getSubscribersLoading: false })
 		}
 	},
 
-	updateSubscriptionState: (userId, isFollow) =>
+	updateSubscriptionStateSubs: (userId, isFollow) =>
 		set(state => ({
 			subscribtions: isFollow
-				? [...(state.subscribtions || []), { userId }]
-				: (state.subscribtions || []).filter(u => u.userId !== userId),
+				? [...state.subscribtions, { userId }]
+				: state.subscribtions.filter(u => u.userId !== userId),
 		})),
 }))
 
+/** ----------------- STORIES STORE ----------------- **/
 export const useGet_Storyes = create(set => ({
-	stories: null,
+	stories: [],
 	getStoryesLoading: false,
 	getOtherStoryesLoading: false,
 
 	get_storyes: async () => {
 		set({ getStoryesLoading: true })
 		try {
-			const { data } = await axiosRequest.get(
-				'http://37.27.29.18:8003/Story/get-stories'
-			)
-			set({ stories: data })
+			const { data } = await axiosRequest.get('/Story/get-stories')
+			set({ stories: data || [] })
+		} catch (err) {
+			console.error('Ошибка получения сторис:', err)
 		} finally {
 			set({ getStoryesLoading: false })
 		}
 	},
+
 	get_other_storyes: async id => {
 		set({ getOtherStoryesLoading: true })
 		try {
-			const { data } = await axiosRequest.get(
-				'http://37.27.29.18:8003/Story/get-user-stories/' + id
-			)
-			set({ stories: data?.data })
+			const { data } = await axiosRequest.get(`/Story/get-user-stories/${id}`)
+			set({ stories: data.data || [] })
+		} catch (err) {
+			console.error('Ошибка получения чужих сторис:', err)
 		} finally {
 			set({ getOtherStoryesLoading: false })
 		}
 	},
 }))
 
+/** ----------------- FAVORITES STORE ----------------- **/
 export const useFav = create(set => ({
-	favourite: null,
+	favourite: [],
 	getFavLoading: false,
 
 	getFav: async () => {
 		set({ getFavLoading: true })
 		try {
-			const { data } = await axiosRequest.get(
-				'http://37.27.29.18:8003/UserProfile/get-post-favorites?PageSize=1000'
-			)
-			set({ favourite: data.data })
+			const { data } = await axiosRequest.get('/UserProfile/get-post-favorites?PageSize=1000')
+			set({ favourite: data.data || [] })
+		} catch (err) {
+			console.error('Ошибка получения избранного:', err)
 		} finally {
 			set({ getFavLoading: false })
 		}
 	},
 
-	// 👇 Добавляем like_post для favourite
 	like_post: async postId => {
 		set(state => ({
-			favourite: state.favourite?.map(post =>
+			favourite: state.favourite.map(post =>
 				post.postId === postId
-					? {
-							...post,
-							postLike: !post.postLike,
-							postLikeCount: post.postLikeCount + (post.postLike ? -1 : 1),
-					  }
+					? { ...post, postLike: !post.postLike, postLikeCount: post.postLikeCount + (post.postLike ? -1 : 1) }
 					: post
 			),
 		}))
-
 		try {
-			await axiosRequest.post(
-				`http://37.27.29.18:8003/Post/like-post?postId=${postId}`
-			)
+			await axiosRequest.post(`/Post/like-post?postId=${postId}`)
 		} catch (err) {
-			// Откатываем
+			// откат
 			set(state => ({
-				favourite: state.favourite?.map(post =>
+				favourite: state.favourite.map(post =>
 					post.postId === postId
-						? {
-								...post,
-								postLike: !post.postLike,
-								postLikeCount: post.postLikeCount + (post.postLike ? 1 : -1),
-						  }
+						? { ...post, postLike: !post.postLike, postLikeCount: post.postLikeCount + (post.postLike ? 1 : -1) }
 						: post
 				),
 			}))
-			console.error('Ошибка лайка:', err)
+			console.error('Ошибка лайка в избранном:', err)
 		}
 	},
 
-	// 👇 Добавляем add_comment для favourite
 	add_comment: async ({ comment, postId }) => {
+		const sid = JSON.parse(atob(localStorage.getItem('access_token')?.split('.')[1]))
 		const tempComment = {
 			postCommentId: Date.now() + Math.random(),
-			userId: JSON.parse(
-				atob(localStorage.getItem('access_token')?.split('.')[1])
-			)?.sid,
-			userName: JSON.parse(
-				atob(localStorage.getItem('access_token')?.split('.')[1])
-			)?.name,
-			userImage: JSON.parse(
-				atob(localStorage.getItem('access_token')?.split('.')[1])
-			)?.sub,
+			userId: sid?.sid,
+			userName: sid?.name,
+			userImage: sid?.sub,
 			dateCommented: new Date().toISOString(),
-			comment: comment,
+			comment,
 		}
-
 		set(state => ({
-			favourite: state.favourite?.map(post =>
+			favourite: state.favourite.map(post =>
 				post.postId === postId
-					? {
-							...post,
-							comments: [...(post.comments || []), tempComment],
-							commentCount: (post.commentCount || 0) + 1,
-					  }
+					? { ...post, comments: [...(post.comments || []), tempComment], commentCount: (post.commentCount || 0) + 1 }
 					: post
 			),
 		}))
-
 		try {
-			const { serverComment } = await axiosRequest.post(
-				`http://37.27.29.18:8003/Post/add-comment`,
-				{ comment, postId }
-			)
-
+			const { serverComment } = await axiosRequest.post('/Post/add-comment', { postId, comment })
 			set(state => ({
-				favourite: state.favourite?.map(post =>
+				favourite: state.favourite.map(post =>
 					post.postId === postId
-						? {
-								...post,
-								comments: post.comments.map(c =>
-									c.postCommentId === tempComment.postCommentId
-										? serverComment
-										: c
-								),
-						  }
+						? { ...post, comments: post.comments.map(c => (c.postCommentId === tempComment.postCommentId ? serverComment : c)) }
 						: post
 				),
 			}))
 		} catch (err) {
-			// Откатываем
+			// откат
 			set(state => ({
-				favourite: state.favourite?.map(post =>
+				favourite: state.favourite.map(post =>
 					post.postId === postId
-						? {
-								...post,
-								comments: post.comments.filter(
-									c => c.postCommentId !== tempComment.postCommentId
-								),
-								commentCount: (post.commentCount || 0) - 1,
-						  }
+						? { ...post, comments: post.comments.filter(c => c.postCommentId !== tempComment.postCommentId), commentCount: (post.commentCount || 1) - 1 }
 						: post
 				),
 			}))
-			console.error('Ошибка добавления комментария:', err)
+			console.error('Ошибка добавления комментария в избранное:', err)
 		}
 	},
 
-	// 👇 Добавляем add_post_favorite для favourite
 	add_post_favorite: async postId => {
 		set(state => ({
-			favourite: state.favourite?.map(post =>
-				post.postId === postId
-					? { ...post, postFavorite: !post.postFavorite }
-					: post
+			favourite: state.favourite.map(post =>
+				post.postId === postId ? { ...post, postFavorite: !post.postFavorite } : post
 			),
 		}))
-
 		try {
-			await axiosRequest.post(
-				`http://37.27.29.18:8003/Post/add-post-favorite`,
-				{ postId }
-			)
+			await axiosRequest.post('/Post/add-post-favorite', { postId })
 		} catch (err) {
-			// Откатываем
+			// откат
 			set(state => ({
-				favourite: state.favourite?.map(post =>
-					post.postId === postId
-						? { ...post, postFavorite: !post.postFavorite }
-						: post
+				favourite: state.favourite.map(post =>
+					post.postId === postId ? { ...post, postFavorite: !post.postFavorite } : post
 				),
 			}))
-			console.error('Ошибка сохранения:', err)
+			console.error('Ошибка добавления поста в избранное:', err)
 		}
 	},
 }))

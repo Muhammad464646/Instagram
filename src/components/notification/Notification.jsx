@@ -10,7 +10,7 @@ const Notification = ({ isMin = false }) => {
 
   const NavLink = ({ label }) => (
     <div
-      className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer"
+      className="flex items-center gap-4 w-[90%] m-auto rounded-md h-[52px] px-4 hover:bg-gray-100 cursor-pointer dark:text-white dark:hover:text-white dark:hover:bg-gray-800"
       onClick={() => setRightDrawerOpen(true)}
     >
       {likeActive}

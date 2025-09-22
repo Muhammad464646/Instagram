@@ -28,7 +28,6 @@ import {
 	videoActive,
 } from '@/assets/icon/layout/svg'
 import axios from 'axios'
-import Notification from '@/components/notification/Notification'
 import NotificationMini from '@/components/notification/Notification-mini'
 
 const LightTooltip = styled(({ className, ...props }) => (
@@ -48,178 +47,129 @@ const LightTooltip = styled(({ className, ...props }) => (
 const MiniSideBar = ({ children }) => {
 	const router = useRouter()
 	const pathname = usePathname()
-	// const [anchorEl, setAnchorEl] = (useState < null) | (HTMLElement > null)
-	// const open = Boolean(anchorEl)
 	const { t } = useTranslation()
 
-	const [data, setData] = useState([])
+	const [data, setData] = useState(null)
+	const [isClient, setIsClient] = useState(false)
+
+	// Проверка клиентской стороны
+	useEffect(() => {
+		setIsClient(true)
+	}, [])
 
 	const GetProfil = async () => {
+		if (!isClient) return
 		try {
-			const { data } = await axios.get("http://37.27.29.18:8003/UserProfile/get-my-profile", {
-				headers: {
-					Authorization: `Bearer ${localStorage.getItem("access_token")}`
+			const { data } = await axios.get(
+				"http://37.27.29.18:8003/UserProfile/get-my-profile",
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+					},
 				}
-			})
+			)
 			setData(data.data)
-		} catch (error) {
-
-		}
+		} catch (error) {}
 	}
 
 	useEffect(() => {
 		GetProfil()
-	}, [])
-	console.log("profile", data);
-	
-
-	// const handleClick = event => setAnchorEl(event.currentTarget)
-	// const handleClose = () => setAnchorEl(null)
+	}, [isClient])
 
 	const renderIcon = (path, activeIcon, inactiveIcon) => {
 		return pathname === path ? inactiveIcon : activeIcon
 	}
 
 	return (
-		<div className='flex'>
-			<section className='flex justify-center w-[50px] border-r-[2px] border-[#eee] h-[100vh]'>
+		<div className='flex dark:bg-gray-900'>
+			<section className='flex justify-center w-[50px] border-r-[2px] border-[#eee] dark:border-gray-700 h-[100vh] dark:bg-gray-900'>
 				<div className='sideBar h-full pb-[100px]'>
-					<div className='m-auto flex justify-center pb-[10px] mt-[20px]'>
-						{instagramMiniLogo}
-					</div>
+					<div className='m-auto flex justify-center pb-[10px] mt-[20px]'>{instagramMiniLogo}</div>
 					<div className='flex flex-col justify-between h-full'>
 						<div className='flex flex-col gap-[0.5rem] mt-4'>
 							<LightTooltip title={t('layout.home')} placement='right' arrow>
 								<Link href='/' passHref>
-									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
+									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center dark:hover:bg-gray-800'>
 										{renderIcon('/', homeIconActive, homeIcon)}
 									</div>
 								</Link>
 							</LightTooltip>
-							
+
 							<LightTooltip title={t('layout.explore')} placement='right' arrow>
 								<Link href='/explore' passHref>
-									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
+									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center dark:hover:bg-gray-800'>
 										{renderIcon('/explore', compasActive, compas)}
 									</div>
 								</Link>
 							</LightTooltip>
+
 							<LightTooltip title={t('layout.reels')} placement='right' arrow>
 								<Link href='/reels' passHref>
-									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
+									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center dark:hover:bg-gray-800'>
 										{renderIcon('/reels', videoActive, video)}
 									</div>
 								</Link>
 							</LightTooltip>
+
 							<LightTooltip title={t('layout.message')} placement='right' arrow>
 								<Link href='/chats' passHref>
-									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
+									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center dark:hover:bg-gray-800'>
 										{renderIcon('/chats', messageActive, message)}
 									</div>
 								</Link>
 							</LightTooltip>
-				
-							<NotificationMini/>
+
+							<NotificationMini />
+
 							<LightTooltip title={t('layout.create')} placement='right' arrow>
-								<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
+								<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center dark:hover:bg-gray-800'>
 									{add}
 								</div>
 							</LightTooltip>
+
 							<LightTooltip title={t('layout.profile')} placement='right' arrow>
-								{data ? <Link href='/profile' passHref>
-									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
-										<Image
-											className={`${router.pathname === '/profile'
-												? 'border-[2px] border-solid border-[black] rounded-[50%]'
-												: 'font-[400]'
+								{isClient && data ? (
+									<Link href='/profile' passHref>
+										<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center dark:hover:bg-gray-800'>
+											<Image
+												className={`${
+													router.pathname === '/profile'
+														? 'border-[2px] border-solid border-[black] dark:border-white rounded-[50%]'
+														: ''
 												} text-[16px] rounded-full object-cover block`}
-											src={data ? "http://37.27.29.18:8003/images/" +	 data?.image : Profile}
-											width={25}
-											height={25}
-											alt='Profile'
-										/>
-									</div>
-								</Link> : <Link href='/login' passHref>
-									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
-										<Image
-											className={`${router.pathname === '/profile'
-												? 'border-[2px] border-solid border-[black] rounded-[50%]'
-												: 'font-[400]'
+												src={"http://37.27.29.18:8003/images/" + data?.image}
+												width={25}
+												height={25}
+												alt='Profile'
+											/>
+										</div>
+									</Link>
+								) : (
+									<Link href='/login' passHref>
+										<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center dark:hover:bg-gray-800'>
+											<Image
+												className={`${
+													router.pathname === '/profile'
+														? 'border-[2px] border-solid border-[black] dark:border-white rounded-[50%]'
+														: ''
 												} text-[16px] block w-[25px] h-[25px]`}
-											src={Profile}
-											width={25}
-											height={25}
-											alt='Profile'
-										/>
-									</div>
-								</Link>}
+												src={Profile}
+												width={25}
+												height={25}
+												alt='Profile'
+											/>
+										</div>
+									</Link>
+								)}
 							</LightTooltip>
 						</div>
 					</div>
 				</div>
 			</section>
 
-			<div className='ml-[0px] w-full'>{children}</div>
+			<div className='ml-[0px] w-full dark:bg-gray-900 dark:text-white'>{children}</div>
 		</div>
 	)
 }
 
 export default MiniSideBar
-
-// <Menu
-// id="fade-button"
-// sx={{
-// 	padding: 0,
-// 	borderRadius: '10px',
-// 	'.MuiPaper-root': {
-// 		borderRadius: '16px',
-// 		width: '300px',
-// 		height: '475px',
-// 		boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-// 	},
-// }}
-// anchorEl={anchorEl}
-// open={open}
-// onClose={handleClose}
-// anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-// transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-// >
-// <div className="pb-[10px] bg-[#fff] dark:text-white dark:bg-[#262626] rounded-[16px] shadow-lg p-[10px] border-[1px] w-[300px] h-[475px]">
-// 	<div className="flex flex-col gap-[7px]">
-// 		<Link href="/setting" passHref>
-// 			<MenuItem
-// 				sx={{
-// 					padding: '16px',
-// 					display: 'flex',
-// 					gap: '10px',
-// 					borderRadius: '8px',
-// 				}}
-// 			>
-// 				{setting}
-// 				<p>{t('layout.mores.setting')}</p>
-// 			</MenuItem>
-// 		</Link>
-// 		{/* Add more MenuItems here */}
-// 	</div>
-// </div>
-// </Menu>
-{
-	/* Threads and More */
-}
-
-{
-	/* <div className="flex flex-col items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center">
-<LightTooltip title={t('layout.threads')} placement="right" arrow>
-	<button onClick={handleClick} className="flex gap-5">
-		{threads}
-	</button>
-</LightTooltip>
-<LightTooltip title={t('layout.more')} placement="right" arrow>
-	<button onClick={handleClick} className="flex gap-5">
-		{settings}
-	</button>
-</LightTooltip>
-
-
-</div> */
-}
