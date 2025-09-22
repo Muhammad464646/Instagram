@@ -68,6 +68,57 @@ export const usePosts = create(set => ({
 		}
 	},
 
+
+	get_following_Posts: async ({
+		UserId,
+		PageNumber = 1,
+		PageSize = 10,
+	} = {}) => {
+		set({ getFollowingPostsLoading: true })
+		try {
+			const { data } = await axios.get(
+				`http://37.27.29.18:8003/Post/get-following-post?UserId=${UserId}&PageNumber=${PageNumber}&PageSize=${PageSize}`,
+				{
+					headers: {
+						Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					},
+				}
+			)
+			set({ data: data.data })
+		} finally {
+			set({ getFollowingPostsLoading: false })
+		}
+	},
+
+	add_post: async (payload, pathname) => {
+		set({ addPostLoading: true })
+		try {
+			await axios.post('http://37.27.29.18:8003/Post/add-post', payload, {
+				headers: {
+					Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+					'Content-Type': 'multipart/form-data',
+				},
+			})
+			if (
+				pathname === '/profile' ||
+				pathname === '/profile/posts' ||
+				pathname === '/profile/saved'
+			) {
+				const { data } = await axios.get(
+					'http://37.27.29.18:8003/Post/get-my-posts',
+					{
+						headers: {
+							Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+						},
+					}
+				)
+				set({ data })
+			}
+		} finally {
+			set({ addPostLoading: false })
+		}
+	},
+
 	delete_post: async id => {
 		set({ deletePostLoading: true })
 		try {

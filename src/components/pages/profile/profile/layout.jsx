@@ -394,9 +394,12 @@ export default function ClientProfile({ children }) {
 
 							return (
 								<Box key={u?.userId} className="flex items-center justify-between mb-2">
+
 									<Link href={`/profile/${u?.userId}/posts`} className="flex items-center gap-2">
 										{u?.userPhoto ? <div className='w-10 h-10 relative'>
 											<Image
+
+
 												src={u?.userPhoto ? `http://37.27.29.18:8003/images/${u?.userPhoto}` : Profile}
 												alt=""
 												fill
@@ -405,6 +408,7 @@ export default function ClientProfile({ children }) {
 										</div> : <div className='w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-tr from-pink-500 via-purple-500 to-blue-500 text-white'>{u?.userName?.charAt(0).toUpperCase()}</div>}
 										<Typography className="text-black dark:text-white">{u?.userName}</Typography>
 									</Link>
+
 									<button
 										onClick={handleToggleFollow}
 										disabled={
@@ -464,6 +468,7 @@ export default function ClientProfile({ children }) {
 							return (
 								<Box key={u?.userId} className="flex items-center justify-between mb-2">
 									<Link href={`/profile/${u?.userId}/posts`} className="flex items-center gap-2">
+
 										{u?.userPhoto ? <div className='w-10 h-10 relative'>
 											<Image
 												src={u?.userPhoto ? `http://37.27.29.18:8003/images/${u?.userPhoto}` : Profile}
@@ -474,6 +479,7 @@ export default function ClientProfile({ children }) {
 										</div> : <div className='w-10 h-10 rounded-full flex items-center justify-center bg-gradient-to-tr from-pink-500 via-purple-500 to-blue-500 text-white'>{u?.userName?.charAt(0).toUpperCase()}</div>}
 										<Typography className="text-black dark:text-white">{u?.userName}</Typography>
 									</Link>
+
 									<button
 										onClick={handleToggleFollow}
 										disabled={

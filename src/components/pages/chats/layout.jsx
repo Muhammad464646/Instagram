@@ -237,34 +237,38 @@ export default function DefaultChat() {
                 }}
                 className="flex items-center gap-4 p-3 rounded-xl hover:bg-gray-200 transition cursor-pointer"
               >
-                {chat.receiveUserImage ? (
-                  <img
-                    src={`http://37.27.29.18:8003/images/${
-                      chat.receiveUserImage != profile?.image
-                        ? chat.receiveUserImage
-                        : chat.sendUserImage
-                    }`}
-                    alt={
-                      chat.receiveUserName != profile?.userName
-                        ? chat.receiveUserName
-                        : chat.sendUserName
-                    }
-                    className="w-14 h-14 rounded-full object-cover"
-                  />
+                {chat.receiveUserName === profile?.userName ? (
+                  chat.sendUserImage ? (
+                    <img
+                      src={`http://37.27.29.18:8003/images/${chat.sendUserImage}`}
+                      alt={chat.sendUserName}
+                      className="w-14 h-14 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-14 h-14 rounded-full bg-gray-400 flex items-center justify-center text-white text-xl font-bold">
+                      {chat.sendUserName?.[0].toUpperCase() || "?"}
+                    </div>
+                  )
                 ) : (
-                  <div className="w-14 h-14 rounded-full bg-gray-400 flex items-center justify-center text-white text-xl font-bold">
-                    {chat.receiveUserName?.[0].toUpperCase() || "?"}
-                  </div>
+                  chat.receiveUserImage ? (
+                    <img
+                      src={`http://37.27.29.18:8003/images/${chat.receiveUserImage}`}
+                      alt={chat.receiveUserName}
+                      className="w-14 h-14 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-14 h-14 rounded-full bg-gray-400 flex items-center justify-center text-white text-xl font-bold">
+                      {chat.receiveUserName?.[0].toUpperCase() || "?"}
+                    </div>
+                  )
                 )}
-
                 <div className="flex-1">
                   <div className="flex justify-between items-center">
                     <Link
-                      href={`/profile/${
-                        chat.sendUserName === profile?.userName
-                          ? chat.receiveUserId
-                          : chat.sendUserId
-                      }`}
+                      href={`/profile/${chat.sendUserName === profile?.userName
+                        ? chat.receiveUserId
+                        : chat.sendUserId
+                        }`}
                     >
                       <h2 className="font-semibold text-gray-900">
                         {chat.receiveUserName != profile?.userName
@@ -275,10 +279,7 @@ export default function DefaultChat() {
                     <span className="text-xs text-gray-500 ">14 ч.</span>
                   </div>
                   <p className="text-gray-500 text-sm truncate">
-                    {chat.receiveUserName != profile?.userName
-                      ? chat.receiveUserName
-                      : chat.sendUserName}{" "}
-                    отправил(-а) сообщения
+                    {chat.receiveUserName}
                   </p>
                 </div>
               </li>
