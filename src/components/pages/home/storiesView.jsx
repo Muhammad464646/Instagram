@@ -104,7 +104,7 @@ const StoriesViewer = ({ data, onClose, id }) => {
               src={`${API_IMAGE}/${data[currentStoryIndex - 1].stories[0].fileName}`}
               alt={data[currentStoryIndex - 1].userName}
               className="w-full h-full object-cover"
-            />
+            />  
           </div>
         )}
 

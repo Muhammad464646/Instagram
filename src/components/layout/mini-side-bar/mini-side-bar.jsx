@@ -93,13 +93,7 @@ const MiniSideBar = ({ children }) => {
 									</div>
 								</Link>
 							</LightTooltip>
-							<LightTooltip title={t('layout.search')} placement='right' arrow>
-								<Link href='/search' passHref>
-									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
-										{renderIcon('/search', searchIconActive, searchIcon)}
-									</div>
-								</Link>
-							</LightTooltip>
+							
 							<LightTooltip title={t('layout.explore')} placement='right' arrow>
 								<Link href='/explore' passHref>
 									<div className='flex items-center super-svg gap-4 w-[90%] rounded-[8px] h-[52px] px-0 justify-center'>
