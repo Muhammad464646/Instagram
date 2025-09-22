@@ -27,7 +27,6 @@ export default function Home() {
   if (loading)
     return (
       <div className="border-b border-gray-200 w-[550px] mx-auto my-4 animate-pulse dark:border-gray-700">
-        {/* Header */}
         <div className="flex items-center mb-3">
           <div className="w-10 h-10 rounded-full bg-gray-300 dark:bg-gray-600"></div>
           <div className="ml-3 flex-1">
@@ -36,18 +35,15 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Media */}
         <div className="relative aspect-video mb-3 overflow-hidden rounded-lg bg-gray-300 dark:bg-gray-700">
           <div className="absolute inset-0 bg-gray-300 dark:bg-gray-700"></div>
         </div>
 
-        {/* Caption */}
         <div className="mb-2">
           <div className="h-4 w-32 bg-gray-300 rounded mb-1 dark:bg-gray-600"></div>
           <div className="h-3 w-2/3 bg-gray-300 rounded dark:bg-gray-600"></div>
         </div>
 
-        {/* Actions */}
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center space-x-4">
             <div className="w-6 h-6 bg-gray-300 rounded-full dark:bg-gray-600"></div>
@@ -57,12 +53,10 @@ export default function Home() {
           <div className="w-6 h-6 bg-gray-300 rounded-full dark:bg-gray-600"></div>
         </div>
 
-        {/* Like count and comments */}
         <div className="text-sm text-gray-600 mb-2 dark:text-gray-400">
           <div className="h-4 w-20 bg-gray-300 rounded dark:bg-gray-600"></div>
         </div>
 
-        {/* Comments */}
         <div className="text-sm text-gray-700 mb-2 dark:text-gray-300">
           <div className="flex items-start mb-1">
             <div className="w-5 h-5 bg-gray-300 rounded-full dark:bg-gray-600"></div>
@@ -73,7 +67,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Add comment input */}
         <div className="flex items-center space-x-2">
           <div className="flex-1 h-10 bg-gray-300 rounded-full dark:bg-gray-600"></div>
           <div className="w-16 h-8 bg-gray-300 rounded-full dark:bg-gray-600"></div>
@@ -86,9 +79,8 @@ export default function Home() {
       <div className='max-w-[550px] max-sm:w-full mx-auto my-4 group'>
         {closeShowStories && (
           <StoriesViewer
-            data={stories}
             onClose={() => setCloseShowStories(false)}
-            id={storiesId}
+            startUserId={storiesId}
           />
         )}
         <InstagramHeader />
